@@ -6,13 +6,6 @@
 	<true/>
 	<key>CFBundleURLTypes</key>
 	<array>
-        <key>CFBundleDevelopmentRegion</key>
-        <string>mk</string>
-
-        <key>CFBundleLocalizations</key>
-        <array>
-            <string>mk</string>
-        </array>
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
