@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "245028032543",
+    "project_id": "zborle-game",
+    "storage_bucket": "zborle-game.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:245028032543:android:c56fce278fecbef3a2452a",
+        "android_client_info": {
+          "package_name": "mk.ukim.finki.zborle"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "245028032543-u5mmbhvqiasokekfqvgj2d4t1bq1ev1c.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "mk.ukim.finki.zborle",
+            "certificate_hash": "115ce5b905490653df67acef18f7c00618475b6e"
+          }
+        },
+        {
+          "client_id": "245028032543-pgdlj849d0heqdacq6boo1u15qur68s5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDi3AJl568fY8rD5cFx8ByseZYla77x1T0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "245028032543-pgdlj849d0heqdacq6boo1u15qur68s5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "245028032543-mqmkuec9nu85e4j97g9fsiuop06n9st0.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "mk.ukim.finki.zborle.Zborle"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

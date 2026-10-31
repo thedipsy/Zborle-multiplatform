@@ -1,0 +1,141 @@
+package mk.ukim.finki.zborle.core.presentation.composables
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import mk.ukim.finki.zborle.core.presentation.ZborleTheme
+import mk.ukim.finki.zborle.game.domain.models.GuessState
+import mk.ukim.finki.zborle.game.domain.models.LetterStatus
+
+/**
+ * Displays a row of letter tiles representing a word guess.
+ *
+ * @param guessState Current guess containing letters and their statuses.
+ * @param modifier Modifier applied to the word container.
+ */
+@Composable
+fun ZborleWord(guessState: GuessState, modifier: Modifier = Modifier) =
+    BoxWithConstraints(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center,
+    ) {
+        val rowWidth = minOf(
+            maxWidth,
+            maxHeight * 5,
+        )
+        Row(
+            modifier = Modifier.width(rowWidth),
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+        ) {
+            guessState.results.forEach { result ->
+                ZborleTile(letter = result.letter, letterStatus = result.status)
+            }
+        }
+
+    }
+
+@Composable
+private fun RowScope.ZborleTile(letter: Char, letterStatus: LetterStatus) {
+    var isAttempted by remember { mutableStateOf(letterStatus != LetterStatus.DEFAULT) }
+    val rotationX = remember { Animatable(0f) }
+
+    var currentStatus by remember { mutableStateOf(LetterStatus.DEFAULT) }
+    val backgroundColor = backgroundColor(letterStatus = currentStatus)
+
+    val textColor =
+        if (currentStatus == LetterStatus.DEFAULT) ZborleTheme.textColors.default else ZborleTheme.textColors.onContrast
+    val modifier = if (currentStatus == LetterStatus.DEFAULT) {
+        Modifier.border(
+            width = 2.dp,
+            color =
+                if (letter.isLetter()) {
+                    ZborleTheme.statusColors.activeBoardBorder
+                } else {
+                    ZborleTheme.statusColors.defaultBoardBorder
+                },
+            shape = RoundedCornerShape(4.dp)
+        )
+    } else {
+        Modifier
+    }
+
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .aspectRatio(1f)
+            .graphicsLayer {
+                this.rotationX = rotationX.value
+            }
+            .background(color = backgroundColor, shape = RoundedCornerShape(4.dp))
+            .then(modifier),
+    ) {
+        Text(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .graphicsLayer {
+                    // rotate text in opposite direction so the user does not see the letters flipped.
+                    this.rotationX = -rotationX.value
+                },
+            text = letter.uppercase(),
+            fontSize = 24.sp,
+            color = textColor,
+            fontWeight = FontWeight.Bold
+        )
+    }
+
+    LaunchedEffect(isAttempted) {
+        if (isAttempted) {
+            // Animate to 90f
+            rotationX.animateTo(
+                targetValue = 90f,
+                animationSpec = tween(durationMillis = 250, easing = LinearEasing)
+            )
+            // Update status when reaching 90f
+            currentStatus = letterStatus
+
+            // Animate to 180f after updating status
+            rotationX.animateTo(
+                targetValue = 180f,
+                animationSpec = tween(durationMillis = 250, easing = LinearEasing)
+            )
+        }
+    }
+
+    // Update the state when the letterStatus is changed, meaning the user tried an attempt.
+    LaunchedEffect(letterStatus) {
+        isAttempted = letterStatus != LetterStatus.DEFAULT
+    }
+
+}
+
+@Composable
+private fun backgroundColor(letterStatus: LetterStatus) = when (letterStatus) {
+    LetterStatus.CORRECT -> ZborleTheme.statusColors.correctBackground
+    LetterStatus.PARTIALLY_CORRECT -> ZborleTheme.statusColors.partiallyCorrectBackground
+    LetterStatus.NOT_CORRECT -> ZborleTheme.statusColors.incorrectBackground
+    LetterStatus.DEFAULT -> ZborleTheme.statusColors.defaultBoardBackground
+}

@@ -1,0 +1,70 @@
+package mk.ukim.finki.zborle
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import mk.ukim.finki.zborle.auth.presentation.AuthScreen
+import mk.ukim.finki.zborle.auth.presentation.AuthViewModel
+import mk.ukim.finki.zborle.auth.presentation.EmailVerificationScreen
+import mk.ukim.finki.zborle.auth.presentation.uiState.UserAuthState
+import mk.ukim.finki.zborle.core.presentation.SessionViewModelScope
+import mk.ukim.finki.zborle.core.presentation.ZborleTheme
+import mk.ukim.finki.zborle.startup.StartupScreen
+import mk.ukim.finki.zborle.di.authModule
+import mk.ukim.finki.zborle.di.gameModule
+import mk.ukim.finki.zborle.game.presentation.GameScreen
+import org.koin.compose.KoinApplication
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.dsl.koinConfiguration
+
+@Composable
+fun App(
+    onGoogleSignIn: (
+        onStarted: () -> Unit,
+        onSuccess: (idToken: String, accessToken: String?) -> Unit,
+        onCancelled: () -> Unit,
+        onError: (String) -> Unit,
+    ) -> Unit,
+) {
+    KoinApplication(
+        configuration = koinConfiguration(
+            declaration = { modules(gameModule, authModule) }
+        ),
+        content = {
+            val authViewModel: AuthViewModel = koinViewModel()
+            val authUiState by authViewModel.uiState.collectAsStateWithLifecycle()
+
+            ZborleTheme {
+                when (val authState = authUiState.authState) {
+                    UserAuthState.Loading -> {
+                        StartupScreen()
+                    }
+
+                    UserAuthState.Unauthenticated -> {
+                        AuthScreen(
+                            viewModel = authViewModel,
+                            onGoogleSignIn = onGoogleSignIn,
+                        )
+                    }
+
+                    is UserAuthState.Authenticated -> {
+                        if (authState.isVerified) {
+                            SessionViewModelScope(userId = authState.userId) {
+                                GameScreen(
+                                    onSignOut = authViewModel::signOut,
+                                )
+                            }
+                        } else {
+                            EmailVerificationScreen(
+                                email = authState.email,
+                                onVerifyEmail = authViewModel::verifyEmail,
+                                onSendAgain = authViewModel::sendEmailVerification,
+                                onSignOut = authViewModel::signOut,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    )
+}
