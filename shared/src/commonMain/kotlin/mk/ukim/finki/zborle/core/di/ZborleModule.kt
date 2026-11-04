@@ -1,5 +1,6 @@
-package mk.ukim.finki.zborle.di
+package mk.ukim.finki.zborle.core.di
 
+import WordDictionaryDefaultRepository
 import mk.ukim.finki.zborle.auth.data.FirebaseAuthRepository
 import mk.ukim.finki.zborle.auth.data.mappers.FirebaseAuthErrorMapper
 import mk.ukim.finki.zborle.auth.domain.AuthRepository
@@ -13,6 +14,15 @@ import mk.ukim.finki.zborle.auth.domain.SignOutUseCase
 import mk.ukim.finki.zborle.auth.domain.VerifyEmailUseCase
 import mk.ukim.finki.zborle.auth.domain.mappers.AuthErrorMapper
 import mk.ukim.finki.zborle.auth.presentation.AuthViewModel
+import mk.ukim.finki.zborle.game.data.WordDictionaryDefaultLocalDataSource
+import mk.ukim.finki.zborle.game.data.WordDictionaryLocalDataSource
+import mk.ukim.finki.zborle.game.data.GameProgressDefaultRepository
+import mk.ukim.finki.zborle.game.domain.GameProgressRepository
+import mk.ukim.finki.zborle.game.domain.LoadProgressUseCase
+import mk.ukim.finki.zborle.game.domain.SaveProgressUseCase
+import mk.ukim.finki.zborle.game.domain.StartGameUseCase
+import mk.ukim.finki.zborle.game.domain.SubmitGuessUseCase
+import mk.ukim.finki.zborle.game.domain.WordDictionaryRepository
 import mk.ukim.finki.zborle.game.presentation.GameViewModel
 import mk.ukim.finki.zborle.game.presentation.uistate.CreateExamplesUseCase
 import mk.ukim.finki.zborle.game.presentation.uistate.CreateGameUiState
@@ -23,13 +33,27 @@ import org.koin.dsl.module
  * Defines dependencies for game feature.
  */
 val gameModule = module {
+    single<WordDictionaryLocalDataSource> { WordDictionaryDefaultLocalDataSource() }
+    single<WordDictionaryRepository> { WordDictionaryDefaultRepository(get()) }
+    single<GameProgressRepository> { GameProgressDefaultRepository(get()) }
+
     factory { CreateExamplesUseCase() }
     factory { CreateGameUiState() }
-    viewModel {
+    factory { StartGameUseCase(get()) }
+    factory { SubmitGuessUseCase(get()) }
+    factory { SaveProgressUseCase(get()) }
+    factory { LoadProgressUseCase(get()) }
+
+    viewModel { (userId: String) ->
         GameViewModel(
+            userId = userId,
             observeAuthState = get(),
             createExamples = get(),
             createUiState = get(),
+            submitGuess = get(),
+            startGame = get(),
+            saveProgress = get(),
+            loadProgress = get(),
         )
     }
 }

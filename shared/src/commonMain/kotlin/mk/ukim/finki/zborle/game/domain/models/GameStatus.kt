@@ -1,8 +1,11 @@
 package mk.ukim.finki.zborle.game.domain.models
 
+import kotlinx.serialization.Serializable
+
 /**
  * Enum representing the possible statuses of the Zborle game.
  */
+@Serializable
 enum class GameStatus {
 
     /** Indicates the game is still in progress. */

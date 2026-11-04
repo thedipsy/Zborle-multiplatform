@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -75,51 +76,53 @@ private fun AuthScreen(
     onAuthModeToggle: () -> Unit,
     onForgotPasswordClicked: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .statusBarsPadding()
-            .imePadding()
-            .navigationBarsPadding()
-            .padding(all = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
-    ) {
-        ZborleHeader()
+    Scaffold {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .statusBarsPadding()
+                .imePadding()
+                .navigationBarsPadding()
+                .padding(all = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+        ) {
+            ZborleHeader()
 
-        when (uiState) {
-            is AuthUiState.Login -> LoginContent(
-                uiState = uiState,
-                onEmailTextChanged = onEmailTextChanged,
-                onEmailFocusChanged = onEmailFocusChanged,
-                onPasswordTextChanged = onPasswordTextChanged,
-                onPasswordFocusChanged = onPasswordFocusChanged,
-                onGoogleSignIn = onGoogleSignIn,
-                onSubmitClicked = onSubmitClicked,
-                onAuthModeToggle = onAuthModeToggle,
-                onForgotPasswordClicked = onForgotPasswordClicked
-            )
+            when (uiState) {
+                is AuthUiState.Login -> LoginContent(
+                    uiState = uiState,
+                    onEmailTextChanged = onEmailTextChanged,
+                    onEmailFocusChanged = onEmailFocusChanged,
+                    onPasswordTextChanged = onPasswordTextChanged,
+                    onPasswordFocusChanged = onPasswordFocusChanged,
+                    onGoogleSignIn = onGoogleSignIn,
+                    onSubmitClicked = onSubmitClicked,
+                    onAuthModeToggle = onAuthModeToggle,
+                    onForgotPasswordClicked = onForgotPasswordClicked
+                )
 
-            is AuthUiState.Register -> RegisterContent(
-                uiState = uiState,
-                onEmailTextChanged = onEmailTextChanged,
-                onEmailFocusChanged = onEmailFocusChanged,
-                onPasswordTextChanged = onPasswordTextChanged,
-                onPasswordFocusChanged = onPasswordFocusChanged,
-                onConfirmPasswordChanged = onConfirmPasswordChanged,
-                onSubmitClicked = onSubmitClicked,
-                onAuthModeToggle = onAuthModeToggle,
-                onGoogleSignIn = onGoogleSignIn,
+                is AuthUiState.Register -> RegisterContent(
+                    uiState = uiState,
+                    onEmailTextChanged = onEmailTextChanged,
+                    onEmailFocusChanged = onEmailFocusChanged,
+                    onPasswordTextChanged = onPasswordTextChanged,
+                    onPasswordFocusChanged = onPasswordFocusChanged,
+                    onConfirmPasswordChanged = onConfirmPasswordChanged,
+                    onSubmitClicked = onSubmitClicked,
+                    onAuthModeToggle = onAuthModeToggle,
+                    onGoogleSignIn = onGoogleSignIn,
+                )
+            }
+        }
+        if (uiState.isGoogleLoading || uiState.isLoading) {
+            Box(
+                modifier =
+                    Modifier.fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.3f))
             )
         }
-    }
-    if (uiState.isGoogleLoading || uiState.isLoading) {
-        Box(
-            modifier =
-                Modifier.fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.3f))
-        )
     }
 }
 

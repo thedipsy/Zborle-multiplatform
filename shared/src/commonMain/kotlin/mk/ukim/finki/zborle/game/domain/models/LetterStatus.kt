@@ -1,8 +1,11 @@
 package mk.ukim.finki.zborle.game.domain.models
 
+import kotlinx.serialization.Serializable
+
 /**
  * Enum representing the possible statuses of a letter in the Zborle game.
  */
+@Serializable
 enum class LetterStatus {
 
     /**

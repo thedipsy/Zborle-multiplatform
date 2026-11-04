@@ -10,8 +10,6 @@ import org.jetbrains.compose.resources.StringResource
  */
 sealed interface AuthError : Error {
 
-    override val errorMessage: StringResource
-
     /**
      * Indicates a network connection failure.
      */

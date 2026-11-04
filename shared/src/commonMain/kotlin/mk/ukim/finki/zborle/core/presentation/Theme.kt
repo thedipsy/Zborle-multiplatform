@@ -88,13 +88,17 @@ val StatusColorsDarkColorScheme = StatusColors(
 )
 
 val TextColorsDarkColorScheme = TextColors(
+    success = LightGreen,
     default = VeryLightGray,
     onContrast = White,
+    error = LightRed,
 )
 
 val TextColorsLightColorScheme = TextColors(
+    success = LightGreen,
     default = NewDarkGray,
     onContrast = White,
+    error = Red,
 )
 
 val IconColorsDarkColorScheme = IconColors(

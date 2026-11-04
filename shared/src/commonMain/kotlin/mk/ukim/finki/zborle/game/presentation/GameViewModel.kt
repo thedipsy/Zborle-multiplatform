@@ -2,22 +2,41 @@ package mk.ukim.finki.zborle.game.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import mk.ukim.finki.zborle.auth.domain.ObserveAuthStateUseCase
 import mk.ukim.finki.zborle.core.presentation.UiText
+import mk.ukim.finki.zborle.game.domain.CheckWordResult
+import mk.ukim.finki.zborle.game.domain.LoadProgressUseCase
+import mk.ukim.finki.zborle.game.domain.SaveProgressUseCase
+import mk.ukim.finki.zborle.game.domain.StartGameUseCase
+import mk.ukim.finki.zborle.game.domain.SubmitGuessUseCase
 import mk.ukim.finki.zborle.game.domain.models.CurrentGuessState
 import mk.ukim.finki.zborle.game.domain.models.GameRules
 import mk.ukim.finki.zborle.game.domain.models.GameStatus
 import mk.ukim.finki.zborle.game.domain.models.GuessAttempts
+import mk.ukim.finki.zborle.game.domain.models.GuessState
 import mk.ukim.finki.zborle.game.domain.models.LetterStatus
 import mk.ukim.finki.zborle.game.presentation.uistate.CreateExamplesUseCase
 import mk.ukim.finki.zborle.game.presentation.uistate.CreateGameUiState
 import mk.ukim.finki.zborle.game.presentation.uistate.DialogState
 import mk.ukim.finki.zborle.game.presentation.uistate.GameState
+import zborle.shared.generated.resources.Res
+import zborle.shared.generated.resources.error_not_enough_letters
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * ViewModel responsible for managing the Zborle game state and handling player interactions.
@@ -26,9 +45,14 @@ import mk.ukim.finki.zborle.game.presentation.uistate.GameState
  * @property createUiState Use case that combines the current game data into a [GameState].
  */
 class GameViewModel(
+    private val userId: String,
+    private val startGame: StartGameUseCase,
+    private val createUiState: CreateGameUiState,
+    private val submitGuess: SubmitGuessUseCase,
+    private val saveProgress: SaveProgressUseCase,
+    private val loadProgress: LoadProgressUseCase,
     observeAuthState: ObserveAuthStateUseCase,
-    createExamples: CreateExamplesUseCase = CreateExamplesUseCase(),
-    private val createUiState: CreateGameUiState = CreateGameUiState(),
+    createExamples: CreateExamplesUseCase,
 ) : ViewModel() {
 
     private val guessExamples = createExamples()
@@ -40,6 +64,7 @@ class GameViewModel(
     private val error: MutableStateFlow<UiText?> = MutableStateFlow(null)
     private val gameStatus = MutableStateFlow(GameStatus.IN_PROGRESS)
     private var isGameInitialized = false
+    private var observeNewDayJob: Job? = null
 
     val currentUser = observeAuthState()
         .stateIn(
@@ -72,6 +97,14 @@ class GameViewModel(
         )
     )
 
+    init {
+        viewModelScope.launch {
+            startGame()
+            restoreGameProgress()
+        }
+        observeNewDay()
+    }
+
     /**
      * Invoked when the user inputs a letter.
      *
@@ -96,6 +129,51 @@ class GameViewModel(
         }
     }
 
+    fun onEnterClicked() {
+        error.value = null
+        if (gameStatus.value != GameStatus.IN_PROGRESS) return
+        if (!currentGuess.value.isComplete) {
+            error.value = UiText.StringResourceId(Res.string.error_not_enough_letters)
+            return
+        }
+        gameStatus.value = GameStatus.IN_PROGRESS
+        viewModelScope.launch {
+            val outcome =
+                submitGuess(guess = currentGuess.value.word, guessAttempts.value.map { it.word })
+
+            when (outcome) {
+                is CheckWordResult.Error.AlreadyGuessed,
+                is CheckWordResult.Error.WordNotFound -> {
+                    error.value = UiText.StringResourceId(outcome.errorMessage)
+                }
+
+                is CheckWordResult.Success -> {
+                    val newWord = outcome.guess
+
+                    guessAttempts.value += newWord
+
+                    updateLetterInputState(newWord)
+                    clearCurrentGuess()
+
+                    if (checkIfWon()) {
+                        gameStatus.value = GameStatus.WON
+                        dialog.value = DialogState.Congratulations
+                    } else if (checkIfLost()) {
+                        gameStatus.value = GameStatus.LOST
+                        dialog.value = DialogState.GameOver
+                    }
+
+                    saveProgress(
+                        userId = userId,
+                        guesses = guessAttempts.value,
+                        gameStatus = gameStatus.value,
+                    )
+                }
+            }
+        }
+    }
+
+
     /** Invoked when the user clicks on the question mark on top left corner. */
     fun onHowToPlayClicked() {
         dialog.value = DialogState.HowToPlay(guessExamples = guessExamples)
@@ -116,6 +194,77 @@ class GameViewModel(
      */
     fun onDismissDialog() {
         dialog.value = null
+    }
+
+    fun observeNewDay() {
+        observeNewDayJob?.cancel()
+        observeNewDayJob = viewModelScope.launch {
+            while (isActive) {
+                val now = Clock.System.now()
+                val today = now.toLocalDateTime(TimeZone.UTC).date
+
+                val nextMidnight = today
+                    .plus(1, DateTimeUnit.DAY)
+                    .atStartOfDayIn(TimeZone.UTC)
+
+                val delayMillis = (nextMidnight - now)
+                    .inWholeMilliseconds
+                    .coerceAtLeast(0L)
+
+                delay(delayMillis.milliseconds)
+
+                resetDailyGame()
+            }
+        }
+    }
+
+    private suspend fun restoreGameProgress() {
+        val progress = loadProgress(userId)
+
+        if (progress != null) {
+            guessAttempts.value = progress.guesses
+            gameStatus.value = progress.status
+
+            guessAttempts.value.forEach { guess ->
+                updateLetterInputState(guess)
+            }
+        }
+    }
+
+    private suspend fun resetDailyGame() {
+        currentGuess.value = CurrentGuessState()
+        guessAttempts.value = emptyList()
+        letterInputState.value = initialLetterInputState
+        error.value = null
+        gameStatus.value = GameStatus.IN_PROGRESS
+
+        startGame()
+    }
+
+    private fun clearCurrentGuess() {
+        currentGuess.value = CurrentGuessState("")
+    }
+
+    private fun updateLetterInputState(newWord: GuessState) {
+        letterInputState.update { currentState ->
+            LinkedHashMap(currentState).apply {
+                newWord.results.forEach { (letter, newStatus) ->
+                    val key = letter.uppercase()
+                    val currentStatus = this[key] ?: return@forEach
+
+                    if (newStatus.priority() > currentStatus.priority()) {
+                        this[key] = newStatus
+                    }
+                }
+            }
+        }
+    }
+
+    private fun LetterStatus.priority(): Int = when (this) {
+        LetterStatus.DEFAULT -> 0
+        LetterStatus.NOT_CORRECT -> 1
+        LetterStatus.PARTIALLY_CORRECT -> 2
+        LetterStatus.CORRECT -> 3
     }
 
     private fun checkIfLost() =

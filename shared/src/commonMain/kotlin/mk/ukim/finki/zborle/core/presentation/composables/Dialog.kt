@@ -107,6 +107,6 @@ private fun DialogHeader(title: StringResource, onDismissRequest: () -> Unit) =
 fun DialogHeaderPreview() =
     ZborleTheme {
         Surface {
-            DialogHeader(Res.string.zborle_title, {})
+            DialogHeader(title = Res.string.zborle_title, onDismissRequest = {})
         }
     }

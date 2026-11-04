@@ -60,7 +60,10 @@
     <string name="already_guessed">Зборле е завршен за денес!</string>
     <string name="come_back_tomorrow">Нов зборле ќе биде достапен утре.</string>
     <string name="game_over">Game over!</string>
+    <string name="did_not_guess_the_word">Не го погодивте зборот.</string>
+    <string name="guessed_the_word">Го погодивте зборот.</string>
     <string name="not_existing_word">Зборот не постои.</string>
+    <string name="duplicate_word">Зборот е веќе внесен.</string>
 
     <string name="profile">Профил</string>
     <string name="name_details">&lt;b&gt;Име:&lt;/b&gt; </string>

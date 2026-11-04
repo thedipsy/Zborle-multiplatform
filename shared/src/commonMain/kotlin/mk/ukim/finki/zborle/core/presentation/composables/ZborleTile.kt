@@ -2,6 +2,8 @@ package mk.ukim.finki.zborle.core.presentation.composables
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -59,24 +61,31 @@ fun ZborleWord(guessState: GuessState, modifier: Modifier = Modifier) =
     }
 
 @Composable
-private fun RowScope.ZborleTile(letter: Char, letterStatus: LetterStatus) {
-    var isAttempted by remember { mutableStateOf(letterStatus != LetterStatus.DEFAULT) }
+private fun RowScope.ZborleTile(
+    letter: Char,
+    letterStatus: LetterStatus
+) {
     val rotationX = remember { Animatable(0f) }
+    val scale = remember { Animatable(1f) }
 
     var currentStatus by remember { mutableStateOf(LetterStatus.DEFAULT) }
+
     val backgroundColor = backgroundColor(letterStatus = currentStatus)
 
-    val textColor =
-        if (currentStatus == LetterStatus.DEFAULT) ZborleTheme.textColors.default else ZborleTheme.textColors.onContrast
-    val modifier = if (currentStatus == LetterStatus.DEFAULT) {
+    val textColor = if (currentStatus == LetterStatus.DEFAULT) {
+        ZborleTheme.textColors.default
+    } else {
+        ZborleTheme.textColors.onContrast
+    }
+
+    val borderModifier = if (currentStatus == LetterStatus.DEFAULT) {
         Modifier.border(
             width = 2.dp,
-            color =
-                if (letter.isLetter()) {
-                    ZborleTheme.statusColors.activeBoardBorder
-                } else {
-                    ZborleTheme.statusColors.defaultBoardBorder
-                },
+            color = if (letter.isLetter()) {
+                ZborleTheme.statusColors.activeBoardBorder
+            } else {
+                ZborleTheme.statusColors.defaultBoardBorder
+            },
             shape = RoundedCornerShape(4.dp)
         )
     } else {
@@ -89,17 +98,21 @@ private fun RowScope.ZborleTile(letter: Char, letterStatus: LetterStatus) {
             .aspectRatio(1f)
             .graphicsLayer {
                 this.rotationX = rotationX.value
+                this.scaleX = scale.value
+                this.scaleY = scale.value
             }
-            .background(color = backgroundColor, shape = RoundedCornerShape(4.dp))
-            .then(modifier),
+            .background(
+                color = backgroundColor,
+                shape = RoundedCornerShape(4.dp)
+            )
+            .then(borderModifier),
+        contentAlignment = Alignment.Center
     ) {
         Text(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .graphicsLayer {
-                    // rotate text in opposite direction so the user does not see the letters flipped.
-                    this.rotationX = -rotationX.value
-                },
+            modifier = Modifier.graphicsLayer {
+                // rotate text in opposite direction so the user does not see the letters flipped.
+                this.rotationX = -rotationX.value
+            },
             text = letter.uppercase(),
             fontSize = 24.sp,
             color = textColor,
@@ -107,29 +120,51 @@ private fun RowScope.ZborleTile(letter: Char, letterStatus: LetterStatus) {
         )
     }
 
-    LaunchedEffect(isAttempted) {
-        if (isAttempted) {
-            // Animate to 90f
-            rotationX.animateTo(
-                targetValue = 90f,
-                animationSpec = tween(durationMillis = 250, easing = LinearEasing)
-            )
-            // Update status when reaching 90f
-            currentStatus = letterStatus
-
-            // Animate to 180f after updating status
-            rotationX.animateTo(
-                targetValue = 180f,
-                animationSpec = tween(durationMillis = 250, easing = LinearEasing)
+    // Bounce when entering a letter.
+    LaunchedEffect(letter) {
+        if (letter.isLetter() && letterStatus == LetterStatus.DEFAULT) {
+            scale.snapTo(1.1f)
+            scale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessLow,
+                )
             )
         }
     }
 
-    // Update the state when the letterStatus is changed, meaning the user tried an attempt.
+    // Flip when submitting a guess.
     LaunchedEffect(letterStatus) {
-        isAttempted = letterStatus != LetterStatus.DEFAULT
-    }
+        if (letterStatus == LetterStatus.DEFAULT) {
+            rotationX.snapTo(0f)
+            currentStatus = LetterStatus.DEFAULT
+            return@LaunchedEffect
+        }
 
+        rotationX.snapTo(0f)
+
+        // Animate to 90f
+        rotationX.animateTo(
+            targetValue = 90f,
+            animationSpec = tween(
+                durationMillis = 250,
+                easing = LinearEasing
+            )
+        )
+
+        // Update status when reaching 90f
+        currentStatus = letterStatus
+
+        // Animate to 180f after updating status
+        rotationX.animateTo(
+            targetValue = 180f,
+            animationSpec = tween(
+                durationMillis = 250,
+                easing = LinearEasing
+            )
+        )
+    }
 }
 
 @Composable

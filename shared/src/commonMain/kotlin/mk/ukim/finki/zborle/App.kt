@@ -10,8 +10,9 @@ import mk.ukim.finki.zborle.auth.presentation.uiState.UserAuthState
 import mk.ukim.finki.zborle.core.presentation.SessionViewModelScope
 import mk.ukim.finki.zborle.core.presentation.ZborleTheme
 import mk.ukim.finki.zborle.startup.StartupScreen
-import mk.ukim.finki.zborle.di.authModule
-import mk.ukim.finki.zborle.di.gameModule
+import mk.ukim.finki.zborle.core.di.authModule
+import mk.ukim.finki.zborle.core.di.gameModule
+import mk.ukim.finki.zborle.core.di.platformModule
 import mk.ukim.finki.zborle.game.presentation.GameScreen
 import org.koin.compose.KoinApplication
 import org.koin.compose.viewmodel.koinViewModel
@@ -26,9 +27,10 @@ fun App(
         onError: (String) -> Unit,
     ) -> Unit,
 ) {
+    val platformModule = platformModule()
     KoinApplication(
         configuration = koinConfiguration(
-            declaration = { modules(gameModule, authModule) }
+            declaration = { modules(gameModule, authModule, platformModule) }
         ),
         content = {
             val authViewModel: AuthViewModel = koinViewModel()
@@ -51,6 +53,7 @@ fun App(
                         if (authState.isVerified) {
                             SessionViewModelScope(userId = authState.userId) {
                                 GameScreen(
+                                    userId = authState.userId,
                                     onSignOut = authViewModel::signOut,
                                 )
                             }

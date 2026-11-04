@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mk.ukim.finki.zborle.core.presentation.composables.MacedonianKeyboard
 import mk.ukim.finki.zborle.game.domain.models.GameStatus
@@ -28,27 +29,38 @@ import mk.ukim.finki.zborle.game.presentation.composables.guessAttemptsPreview
 import mk.ukim.finki.zborle.game.presentation.composables.letterInputStatePreview
 import mk.ukim.finki.zborle.game.presentation.uistate.GameState
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /**
  * Displays the game screen.
  *
- * @param viewModel the ViewModel managing the game state and actions.
+ * @param userId The ID of the user.
+ * @param onSignOut Invoked when the user signs out.
  */
 @Composable
 fun GameScreen(
-    viewModel: GameViewModel = koinViewModel(),
+    userId: String,
     onSignOut: () -> Unit,
-) = GameScreen(
-    uiState = viewModel.uiState.collectAsStateWithLifecycle().value,
-    onInputEntered = viewModel::onLetterInput,
-    onInputRemoved = viewModel::onBackspaceClicked,
-    onDialogDismiss = viewModel::onDismissDialog,
-    onHowToPlayClicked = viewModel::onHowToPlayClicked,
-    onEnterClicked = {},
-    onStatisticsClicked = {},
-    onProfileShow = viewModel::onProfileShow,
-    onSignOut = onSignOut,
-)
+) {
+    val viewModel: GameViewModel = koinViewModel(
+        parameters = { parametersOf(userId) }
+    )
+    LifecycleResumeEffect(viewModel) {
+        viewModel.observeNewDay()
+        onPauseOrDispose { }
+    }
+    GameScreen(
+        uiState = viewModel.uiState.collectAsStateWithLifecycle().value,
+        onInputEntered = viewModel::onLetterInput,
+        onInputRemoved = viewModel::onBackspaceClicked,
+        onDialogDismiss = viewModel::onDismissDialog,
+        onHowToPlayClicked = viewModel::onHowToPlayClicked,
+        onEnterClicked = viewModel::onEnterClicked,
+        onStatisticsClicked = {},
+        onProfileShow = viewModel::onProfileShow,
+        onSignOut = onSignOut,
+    )
+}
 
 @Composable
 fun GameScreen(

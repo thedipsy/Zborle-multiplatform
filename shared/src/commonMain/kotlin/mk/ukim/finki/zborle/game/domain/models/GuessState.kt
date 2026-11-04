@@ -1,5 +1,7 @@
 package mk.ukim.finki.zborle.game.domain.models
 
+import kotlinx.serialization.Serializable
+
 /**
  * Represents a word guessed by the player and its evaluation results.
  *
@@ -7,6 +9,7 @@ package mk.ukim.finki.zborle.game.domain.models
  * @property results The evaluation result for each letter, or `null` if the guess
  * has not yet been evaluated.
  */
+@Serializable
 data class GuessState(
     val word: String,
     val results: List<LetterResult>,

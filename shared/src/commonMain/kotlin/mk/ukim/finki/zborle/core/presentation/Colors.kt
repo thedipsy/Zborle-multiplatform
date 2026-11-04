@@ -43,8 +43,10 @@ data class StatusColors(
 
 @Immutable
 data class TextColors(
+    val success: Color = Color.Unspecified,
     val default: Color = Color.Unspecified,
     val onContrast: Color = Color.Unspecified,
+    val error: Color = Color.Unspecified,
 )
 
 @Immutable
