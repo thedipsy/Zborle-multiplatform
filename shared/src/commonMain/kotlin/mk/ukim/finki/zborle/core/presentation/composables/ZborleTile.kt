@@ -61,7 +61,7 @@ fun ZborleWord(guessState: GuessState, modifier: Modifier = Modifier) =
     }
 
 @Composable
-private fun RowScope.ZborleTile(
+fun RowScope.ZborleTile(
     letter: Char,
     letterStatus: LetterStatus
 ) {
@@ -78,6 +78,8 @@ private fun RowScope.ZborleTile(
         ZborleTheme.textColors.onContrast
     }
 
+    val cornerRadius = 12.dp
+
     val borderModifier = if (currentStatus == LetterStatus.DEFAULT) {
         Modifier.border(
             width = 2.dp,
@@ -86,7 +88,7 @@ private fun RowScope.ZborleTile(
             } else {
                 ZborleTheme.statusColors.defaultBoardBorder
             },
-            shape = RoundedCornerShape(4.dp)
+            shape = RoundedCornerShape(cornerRadius)
         )
     } else {
         Modifier
@@ -103,7 +105,7 @@ private fun RowScope.ZborleTile(
             }
             .background(
                 color = backgroundColor,
-                shape = RoundedCornerShape(4.dp)
+                shape = RoundedCornerShape(cornerRadius)
             )
             .then(borderModifier),
         contentAlignment = Alignment.Center

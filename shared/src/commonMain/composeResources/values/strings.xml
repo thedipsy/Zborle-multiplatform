@@ -66,9 +66,7 @@
     <string name="duplicate_word">Зборот е веќе внесен.</string>
 
     <string name="profile">Профил</string>
-    <string name="name_details">&lt;b&gt;Име:&lt;/b&gt; </string>
-    <string name="email_details">&lt;b&gt;Е-маил:&lt;/b&gt; </string>
-    <string name="unknown">Непознато</string>
+    <string name="username">Корисничко име</string>
 
     <string name="button-tooltip">Копче</string>
 </resources>

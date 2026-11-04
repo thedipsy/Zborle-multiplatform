@@ -33,6 +33,8 @@ import org.jetbrains.compose.resources.painterResource
 import zborle.shared.generated.resources.Res
 import zborle.shared.generated.resources.remove_keyboard
 
+private val cornerRadius = 8.dp
+
 /**
  * Displays a custom Macedonian keyboard with letter status indicators and haptic feedback.
  *
@@ -93,9 +95,9 @@ private fun EnterButton(onEnterClicked: () -> Unit) {
             .fillMaxHeight()
             .background(
                 ZborleTheme.statusColors.defaultKeyboardBackground,
-                RoundedCornerShape(6.dp)
+                RoundedCornerShape(cornerRadius)
             )
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(cornerRadius))
             .keyboardClickable {
                 onEnterClicked()
             },
@@ -133,8 +135,8 @@ private fun RowScope.LetterButton(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .background(backgroundColor, RoundedCornerShape(6.dp))
-            .clip(RoundedCornerShape(6.dp))
+            .background(backgroundColor, RoundedCornerShape(cornerRadius))
+            .clip(RoundedCornerShape(cornerRadius))
             .keyboardClickable {
                 onLetterSelected(letter)
             },
@@ -158,9 +160,9 @@ private fun BackspaceButton(onBackspaceClicked: () -> Unit) {
             .fillMaxHeight()
             .background(
                 ZborleTheme.statusColors.defaultKeyboardBackground,
-                RoundedCornerShape(6.dp)
+                RoundedCornerShape(cornerRadius)
             )
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(cornerRadius))
             .keyboardClickable {
                 onBackspaceClicked()
             },

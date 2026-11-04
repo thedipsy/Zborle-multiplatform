@@ -12,6 +12,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import mk.ukim.finki.zborle.core.presentation.ZborleTheme
 import org.jetbrains.compose.resources.stringResource
 import zborle.shared.generated.resources.Res
@@ -32,13 +33,16 @@ fun LogoutButton(
     onClick = onSignOut,
     colors = ButtonDefaults.textButtonColors(contentColor = ZborleTheme.iconColors.red),
 ) {
-    Text(text = stringResource(Res.string.logout))
+    Text(
+        text = stringResource(Res.string.logout),
+        fontSize = 16.sp
+    )
     Spacer(Modifier.width(8.dp))
 
     Icon(
         imageVector = Icons.AutoMirrored.Outlined.Logout,
         tint = ZborleTheme.iconColors.red,
         contentDescription = null,
-        modifier = Modifier.size(18.dp)
+        modifier = Modifier.size(24.dp)
     )
 }

@@ -1,35 +1,37 @@
 package mk.ukim.finki.zborle.game.presentation.composables.dialogs
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import mk.ukim.finki.zborle.core.presentation.ZborleTheme
 import mk.ukim.finki.zborle.core.presentation.composables.Dialog
 import mk.ukim.finki.zborle.core.presentation.composables.LogoutButton
-import mk.ukim.finki.zborle.core.presentation.utils.parseBold
+import mk.ukim.finki.zborle.core.presentation.composables.ZborleTile
+import mk.ukim.finki.zborle.game.domain.models.LetterStatus
 import mk.ukim.finki.zborle.game.presentation.uistate.DialogState
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import zborle.shared.generated.resources.Res
-import zborle.shared.generated.resources.email_details
-import zborle.shared.generated.resources.name_details
 import zborle.shared.generated.resources.profile
-import zborle.shared.generated.resources.unknown
+import zborle.shared.generated.resources.username
 
 /**
- * Displays a dialog containing user details.
+ * Displays the user's profile information and an optional sign-out action.
  *
- * @param dialog The state of the profile dialog.
- * @param onDismissRequest callback invoked when the dialog is dismissed.
+ * @param dialog State containing the user's profile details.
+ * @param onDismissRequest Callback invoked when the dialog is dismissed.
+ * @param onSignOut Optional callback invoked when the user signs out.
  */
 @Composable
 fun ProfileDialog(
@@ -38,46 +40,50 @@ fun ProfileDialog(
     onSignOut: (() -> Unit)?,
 ) = Dialog(
     title = Res.string.profile,
-    onDismissRequest = { onDismissRequest() },
+    onDismissRequest = onDismissRequest,
 ) {
-    Icon(
-        modifier = Modifier.size(64.dp),
-        imageVector = Icons.Outlined.AccountCircle,
-        contentDescription = null,
-        tint = ZborleTheme.iconColors.default,
-    )
-    Spacer(modifier = Modifier.size(8.dp))
-
-    UserDetails(label = Res.string.name_details, text = dialog.name)
-    UserDetails(label = Res.string.email_details, text = dialog.email)
-
-    onSignOut?.let {
-        LogoutButton(
-            onSignOut = onSignOut,
-            modifier = Modifier.padding(vertical = 16.dp),
-        )
-    }
-}
-
-@Composable
-private fun UserDetails(label: StringResource, text: String?) =
     Column(
-        modifier = Modifier.padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
-            text = stringResource(label).parseBold(),
-            color = ZborleTheme.textColors.default,
-        )
-        if (text != null) {
-            Text(
-                text = text,
-                color = ZborleTheme.textColors.default,
+        val letterIcon = dialog.name?.first() ?: dialog.email?.first() ?: ' '
+
+        Row(modifier = Modifier.padding(top = 32.dp, bottom = 12.dp).size(88.dp)) {
+            ZborleTile(
+                letter = letterIcon,
+                letterStatus = LetterStatus.CORRECT
             )
-        } else {
+        }
+
+        val name = dialog.name?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.username)
+        Text(
+            text = name,
+            color = ZborleTheme.textColors.default,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            fontSize = 18.sp,
+        )
+
+        dialog.email?.takeIf { it.isNotBlank() }?.let { email ->
             Text(
-                text = stringResource(Res.string.unknown),
+                text = email,
                 color = ZborleTheme.textColors.default,
+                textAlign = TextAlign.Center,
+                fontSize = 14.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        onSignOut?.let {
+            Spacer(modifier = Modifier.size(8.dp))
+
+            LogoutButton(
+                onSignOut = it,
+                modifier = Modifier.padding(top = 12.dp),
             )
         }
     }
+}
