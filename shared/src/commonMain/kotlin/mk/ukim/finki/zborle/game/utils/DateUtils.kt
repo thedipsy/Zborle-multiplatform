@@ -11,6 +11,6 @@ import kotlin.time.Clock
  */
 fun getCurrentDayId(): Long =
     Clock.System.now()
-        .toLocalDateTime(TimeZone.UTC)
+        .toLocalDateTime(TimeZone.currentSystemDefault())
         .date
         .toEpochDays()

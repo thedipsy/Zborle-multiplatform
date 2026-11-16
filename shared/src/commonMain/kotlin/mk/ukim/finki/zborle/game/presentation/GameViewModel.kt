@@ -33,6 +33,7 @@ import mk.ukim.finki.zborle.game.presentation.uistate.CreateExamplesUseCase
 import mk.ukim.finki.zborle.game.presentation.uistate.CreateGameUiState
 import mk.ukim.finki.zborle.game.presentation.uistate.DialogState
 import mk.ukim.finki.zborle.game.presentation.uistate.GameState
+import mk.ukim.finki.zborle.game.utils.getCurrentDayId
 import zborle.shared.generated.resources.Res
 import zborle.shared.generated.resources.error_not_enough_letters
 import kotlin.time.Clock
@@ -65,6 +66,7 @@ class GameViewModel(
     private val gameStatus = MutableStateFlow(GameStatus.IN_PROGRESS)
     private var isGameInitialized = false
     private var observeNewDayJob: Job? = null
+    private var currentDayId = getCurrentDayId()
 
     val currentUser = observeAuthState()
         .stateIn(
@@ -102,7 +104,6 @@ class GameViewModel(
             startGame()
             restoreGameProgress()
         }
-        observeNewDay()
     }
 
     /**
@@ -196,26 +197,47 @@ class GameViewModel(
         dialog.value = null
     }
 
+    /**
+     * Observes when a new day arrives to update the daily word.
+     */
     fun observeNewDay() {
         observeNewDayJob?.cancel()
+
         observeNewDayJob = viewModelScope.launch {
             while (isActive) {
+                val dayId = getCurrentDayId()
+
+                if (dayId != currentDayId) {
+                    currentDayId = dayId
+                    resetDailyGame()
+                }
+
+                val timeZone = TimeZone.currentSystemDefault()
                 val now = Clock.System.now()
-                val today = now.toLocalDateTime(TimeZone.UTC).date
+                val today = Clock.System.now()
+                    .toLocalDateTime(timeZone)
+                    .date
 
                 val nextMidnight = today
                     .plus(1, DateTimeUnit.DAY)
-                    .atStartOfDayIn(TimeZone.UTC)
+                    .atStartOfDayIn(timeZone)
 
                 val delayMillis = (nextMidnight - now)
                     .inWholeMilliseconds
-                    .coerceAtLeast(0L)
+                    .coerceAtLeast(1L)
 
                 delay(delayMillis.milliseconds)
-
                 resetDailyGame()
             }
         }
+    }
+
+    /**
+     * Stops observing the new day while the app is in the background.
+     */
+    fun stopObservingNewDay() {
+        observeNewDayJob?.cancel()
+        observeNewDayJob = null
     }
 
     private suspend fun restoreGameProgress() {
@@ -239,6 +261,7 @@ class GameViewModel(
         gameStatus.value = GameStatus.IN_PROGRESS
 
         startGame()
+        restoreGameProgress()
     }
 
     private fun clearCurrentGuess() {

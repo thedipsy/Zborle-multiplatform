@@ -47,7 +47,7 @@ fun GameScreen(
     )
     LifecycleResumeEffect(viewModel) {
         viewModel.observeNewDay()
-        onPauseOrDispose { }
+        onPauseOrDispose { viewModel.stopObservingNewDay() }
     }
     GameScreen(
         uiState = viewModel.uiState.collectAsStateWithLifecycle().value,
