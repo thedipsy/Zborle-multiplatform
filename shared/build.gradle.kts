@@ -72,6 +72,10 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
             api(libs.koin.core)
 
+            implementation(libs.ktor.core)
+            implementation(libs.ktor.serialization)
+            implementation(libs.ktor.serialization.json)
+
             implementation(libs.gitlive.firebase.auth)
         }
         commonTest.dependencies {

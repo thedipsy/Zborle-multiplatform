@@ -6,7 +6,7 @@ import mk.ukim.finki.zborle.core.domain.models.Outcome
 import mk.ukim.finki.zborle.core.domain.models.Result
 
 /**
- * Signs out the currently authenticated user.
+ * Signs out the currently authenticated USER.
  *
  * @param authRepository Repository responsible for authentication operations.
  */
@@ -16,7 +16,7 @@ class SignOutUseCase(
 ) {
 
     /**
-     * Signs out the current user and ends their authentication session.
+     * Signs out the current USER and ends their authentication session.
      */
     suspend operator fun invoke() =
         safeCall {

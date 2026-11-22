@@ -6,7 +6,7 @@ import mk.ukim.finki.zborle.core.domain.models.Outcome
 import mk.ukim.finki.zborle.core.domain.models.Result
 
 /**
- * Authenticates a user using Google credentials.
+ * Authenticates a USER using Google credentials.
  *
  * @param authRepository Repository responsible for authentication operations.
  */
@@ -16,7 +16,7 @@ class SignInWithGoogleUseCase(
 ) {
 
     /**
-     * Signs in a user with the provided Google authentication tokens.
+     * Signs in a USER with the provided Google authentication tokens.
      *
      * @param idToken Google ID token.
      * @param accessToken Optional Google access token.

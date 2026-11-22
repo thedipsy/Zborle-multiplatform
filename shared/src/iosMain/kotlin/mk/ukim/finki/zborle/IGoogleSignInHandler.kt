@@ -10,7 +10,7 @@ interface IGoogleSignInHandler {
      *
      * @param onStarted Called when the sign-in process starts.
      * @param onSuccess Called with the Google ID token and optional access token.
-     * @param onCancelled Called when the user cancels sign-in.
+     * @param onCancelled Called when the USER cancels sign-in.
      * @param onError Called with an error message if sign-in fails.
      */
     fun getGoogleIdToken(

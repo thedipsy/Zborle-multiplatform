@@ -19,7 +19,7 @@ import zborle.shared.generated.resources.congratulations
 import zborle.shared.generated.resources.guessed_the_word
 
 /**
- * Displays a dialog after the user successfully guesses the word.
+ * Displays a dialog after the USER successfully guesses the word.
  *
  * @param onDismissRequest callback invoked when the dialog is dismissed.
  */

@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import mk.ukim.finki.zborle.auth.domain.models.AuthUser
 
 /**
- * Observes changes to the currently authenticated user.
+ * Observes changes to the currently authenticated USER.
  */
 class ObserveAuthStateUseCase(private val authRepository: AuthRepository) {
 

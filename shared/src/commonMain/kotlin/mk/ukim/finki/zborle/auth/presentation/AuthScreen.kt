@@ -55,7 +55,7 @@ fun AuthScreen(
     onGoogleSignIn = {
         onGoogleSignIn(
             viewModel::onGoogleSignInStarted,
-            viewModel::onGoogleCredentialsReceived,
+            viewModel::onGoogleSignIn,
             viewModel::onGoogleSignInCancelled,
             viewModel::onGoogleSignInError,
         )

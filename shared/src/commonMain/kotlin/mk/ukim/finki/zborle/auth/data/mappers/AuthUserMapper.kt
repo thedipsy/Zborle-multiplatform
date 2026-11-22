@@ -9,10 +9,10 @@ import mk.ukim.finki.zborle.auth.domain.models.AuthUser
 class AuthUserMapper {
 
     /**
-     * Converts a [FirebaseUser] into a domain user model.
+     * Converts a [FirebaseUser] into a domain USER model.
      *
      * @param dto [FirebaseUser] containing authentication data.
-     * @return An [AuthUser] containing the mapped user information.
+     * @return An [AuthUser] containing the mapped USER information.
      */
     fun fromDto(dto: FirebaseUser) =
         AuthUser(

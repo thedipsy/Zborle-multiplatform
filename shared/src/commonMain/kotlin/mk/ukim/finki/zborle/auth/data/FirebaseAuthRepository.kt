@@ -30,7 +30,7 @@ class FirebaseAuthRepository(
     private val verifiedUser = MutableStateFlow<AuthUser?>(null)
 
     /**
-     * Observes the currently authenticated user.
+     * Observes the currently authenticated USER.
      */
     override val currentUser: Flow<AuthUser?> = merge(
         auth.authStateChanged.map { user ->
@@ -40,7 +40,7 @@ class FirebaseAuthRepository(
     ).distinctUntilChanged()
 
     /**
-     * Signs in an existing user with email and password.
+     * Signs in an existing USER with email and password.
      *
      * @param email User's email address.
      * @param password User's password.
@@ -54,11 +54,11 @@ class FirebaseAuthRepository(
             if (!user.isEmailVerified) {
                 user.sendEmailVerification()
             }
-        } ?: error("Sign-in succeeded but no user was returned.")
+        } ?: error("Sign-in succeeded but no USER was returned.")
     }
 
     /**
-     * Registers a new user with email and password.
+     * Registers a new USER with email and password.
      *
      * @param email User's email address.
      * @param password User's password.
@@ -72,23 +72,23 @@ class FirebaseAuthRepository(
             if (!user.isEmailVerified) {
                 user.sendEmailVerification()
             }
-        } ?: error("Registration succeeded but no user was returned.")
+        } ?: error("Registration succeeded but no USER was returned.")
     }
 
     /**
-     * Sends a verification email to the currently authenticated user.
+     * Sends a verification email to the currently authenticated USER.
      */
     override suspend fun sendEmailVerification() {
-        val user = auth.currentUser ?: error("No authenticated user found.")
+        val user = auth.currentUser ?: error("No authenticated USER found.")
 
         user.sendEmailVerification()
     }
 
     /**
-     * Refreshes the current user's email verification status.
+     * Refreshes the current USER's email verification status.
      */
     override suspend fun verifyEmail() {
-        val user = auth.currentUser ?: error("No authenticated user found.")
+        val user = auth.currentUser ?: error("No authenticated USER found.")
 
         user.reload()
         auth.currentUser?.let { user ->
@@ -108,7 +108,7 @@ class FirebaseAuthRepository(
     }
 
     /**
-     * Signs out the currently authenticated user.
+     * Signs out the currently authenticated USER.
      */
     override suspend fun signOut() {
         auth.signOut()
@@ -116,7 +116,7 @@ class FirebaseAuthRepository(
     }
 
     /**
-     * Authenticates a user using Google credentials.
+     * Authenticates a USER using Google credentials.
      *
      * @param idToken Google ID token.
      * @param accessToken Optional Google access token.
@@ -132,6 +132,10 @@ class FirebaseAuthRepository(
 
         val result = auth.signInWithCredential(credential)
 
-        if (result.user == null) error("Google sign-in succeeded but no user was returned.")
+        if (result.user == null) error("Google sign-in succeeded but no USER was returned.")
+    }
+
+    override suspend fun getIdToken(): String? {
+        return auth.currentUser?.getIdToken(forceRefresh = false)
     }
 }

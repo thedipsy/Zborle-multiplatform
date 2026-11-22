@@ -14,11 +14,13 @@ import mk.ukim.finki.zborle.auth.domain.SignInWithEmailUseCase
 import mk.ukim.finki.zborle.auth.domain.SignInWithGoogleUseCase
 import mk.ukim.finki.zborle.auth.domain.SignOutUseCase
 import mk.ukim.finki.zborle.auth.domain.VerifyEmailUseCase
+import mk.ukim.finki.zborle.auth.domain.models.AuthUser
 import mk.ukim.finki.zborle.auth.presentation.uiState.AuthUiState
 import mk.ukim.finki.zborle.auth.presentation.uiState.UserAuthState
 import mk.ukim.finki.zborle.auth.presentation.uiState.copy
 import mk.ukim.finki.zborle.core.domain.models.Outcome
 import mk.ukim.finki.zborle.core.presentation.UiText
+import mk.ukim.finki.zborle.user.domain.CreateUserUseCase
 import org.jetbrains.compose.resources.StringResource
 import zborle.shared.generated.resources.Res
 import zborle.shared.generated.resources.email_error
@@ -29,14 +31,14 @@ import zborle.shared.generated.resources.password_reset_sent
 /**
  * View Model for authentication.
  *
- * @param signInWithEmail Authenticates a user with email and password.
- * @param registerWithEmail Registers a new user with email and password.
- * @param signOut Signs out the currently authenticated user.
+ * @param signInWithEmail Authenticates a USER with email and password.
+ * @param registerWithEmail Registers a new USER with email and password.
+ * @param signOut Signs out the currently authenticated USER.
  * @param observeAuthState Observes changes to the current authentication state.
  * @param resetEmailPassword Sends a password reset email.
- * @param signInWithGoogle Authenticates a user using Google credentials.
- * @param sendEmailVerification Sends a verification email to the current user.
- * @param verifyEmail Refreshes the current user's email verification status.
+ * @param signInWithGoogle Authenticates a USER using Google credentials.
+ * @param sendEmailVerification Sends a verification email to the current USER.
+ * @param verifyEmail Refreshes the current USER's email verification status.
  */
 class AuthViewModel(
     private val signInWithEmail: SignInWithEmailUseCase,
@@ -47,6 +49,7 @@ class AuthViewModel(
     private val signInWithGoogle: SignInWithGoogleUseCase,
     private val sendEmailVerification: SendEmailVerificationUseCase,
     private val verifyEmail: VerifyEmailUseCase,
+    private val createUser: CreateUserUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<AuthUiState>(
@@ -212,12 +215,12 @@ class AuthViewModel(
     }
 
     /**
-     * Authenticates a user with Google credentials.
+     * Authenticates a USER with Google credentials.
      *
      * @param idToken Google ID token.
      * @param accessToken Optional Google access token.
      */
-    fun onGoogleCredentialsReceived(
+    fun onGoogleSignIn(
         idToken: String,
         accessToken: String? = null,
     ) {
@@ -242,7 +245,7 @@ class AuthViewModel(
     }
 
     /**
-     * Signs out the currently authenticated user.
+     * Signs out the currently authenticated USER.
      */
     fun signOut() {
         viewModelScope.launch {
@@ -251,7 +254,7 @@ class AuthViewModel(
     }
 
     /**
-     * Refreshes the current user's email verification status.
+     * Refreshes the current USER's email verification status.
      */
     fun verifyEmail() {
         _uiState.update { it.copy(isLoading = true) }
@@ -275,7 +278,7 @@ class AuthViewModel(
     }
 
     /**
-     * Sends an email verification message to the current user.
+     * Sends an email verification message to the current USER.
      */
     fun sendEmailVerification() {
         _uiState.update { it.copy(isLoading = true) }
@@ -418,6 +421,7 @@ class AuthViewModel(
                             isGoogleLoading = false,
                         )
                     } else {
+                        onSuccess(user)
                         AuthUiState.Login(
                             authState = UserAuthState.Authenticated(
                                 userId = user.uid,
@@ -427,6 +431,14 @@ class AuthViewModel(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    private fun onSuccess(user: AuthUser) {
+        if (user.isEmailVerified) {
+            viewModelScope.launch {
+                createUser(user)
             }
         }
     }

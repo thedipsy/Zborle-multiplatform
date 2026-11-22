@@ -19,7 +19,7 @@ final class GoogleSignInManager {
     /// - Parameters:
     ///   - onStarted: Called when the sign-in process starts.
     ///   - onSuccess: Called with the Google ID token and optional access token.
-    ///   - onCancelled: Called when the user cancels sign-in.
+    ///   - onCancelled: Called when the USER cancels sign-in.
     ///   - onError: Called with an error message if sign-in fails.
     func getGoogleIdToken(
         onStarted: @escaping () -> Void,

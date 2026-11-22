@@ -112,7 +112,7 @@ fun RowScope.ZborleTile(
     ) {
         Text(
             modifier = Modifier.graphicsLayer {
-                // rotate text in opposite direction so the user does not see the letters flipped.
+                // rotate text in opposite direction so the USER does not see the letters flipped.
                 this.rotationX = -rotationX.value
             },
             text = letter.uppercase(),

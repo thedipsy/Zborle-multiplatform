@@ -14,7 +14,7 @@ import mk.ukim.finki.zborle.game.utils.getCurrentDayId
  * Default implementation of [GameProgressRepository].
  *
  * Persists game progress locally using DataStore Preferences.
- * Progress is stored separately for each user and day,
+ * Progress is stored separately for each USER and day,
  * allowing users to resume their daily game.
  *
  * @property dataStore DataStore instance used to persist game progress.
@@ -29,9 +29,9 @@ class GameProgressDefaultRepository(
         stringPreferencesKey("game_progress_${userId}_${dayId}")
 
     /**
-     * Saves the user's game progress for the specified day.
+     * Saves the USER's game progress for the specified day.
      *
-     * @param userId Unique identifier of the user.
+     * @param userId Unique identifier of the USER.
      * @param dayId Identifier of the game day.
      * @param progress Game progress to persist.
      */
@@ -47,9 +47,9 @@ class GameProgressDefaultRepository(
     }
 
     /**
-     * Loads the user's saved progress for the current day.
+     * Loads the USER's saved progress for the current day.
      *
-     * @param userId Unique identifier of the user.
+     * @param userId Unique identifier of the USER.
      * @return The saved game progress, or `null` if no progress exists.
      */
     override suspend fun loadProgress(userId: String): SavedGameProgress? {
@@ -62,9 +62,9 @@ class GameProgressDefaultRepository(
     }
 
     /**
-     * Removes the user's saved game progress for the specified day.
+     * Removes the USER's saved game progress for the specified day.
      *
-     * @param userId Unique identifier of the user.
+     * @param userId Unique identifier of the USER.
      * @param dayId Identifier of the game day.
      */
     override suspend fun clearProgress(userId: String, dayId: Long) {

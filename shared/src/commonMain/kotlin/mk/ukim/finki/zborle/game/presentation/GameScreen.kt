@@ -34,8 +34,8 @@ import org.koin.core.parameter.parametersOf
 /**
  * Displays the game screen.
  *
- * @param userId The ID of the user.
- * @param onSignOut Invoked when the user signs out.
+ * @param userId The ID of the USER.
+ * @param onSignOut Invoked when the USER signs out.
  */
 @Composable
 fun GameScreen(

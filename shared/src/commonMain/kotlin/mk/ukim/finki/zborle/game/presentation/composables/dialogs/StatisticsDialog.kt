@@ -25,7 +25,7 @@ import zborle.shared.generated.resources.statistics
 import zborle.shared.generated.resources.success_rate
 
 /**
- * Displays a dialog with the user's game statistics.
+ * Displays a dialog with the USER's game statistics.
  *
  * @param dialog the state containing the statistics to display.
  * @param onDismissRequest callback invoked when the dialog is dismissed.

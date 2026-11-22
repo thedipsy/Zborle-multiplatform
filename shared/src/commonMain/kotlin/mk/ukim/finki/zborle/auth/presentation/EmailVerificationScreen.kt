@@ -38,9 +38,9 @@ import zborle.shared.generated.resources.send_again
  * Displays the email verification screen for users awaiting account verification.
  *
  * @param email Email address to which the verification link was sent.
- * @param onVerifyEmail Called when the user attempts to confirm email verification.
- * @param onSendAgain Called when the user requests another verification email.
- * @param onSignOut Called when the user chooses to sign out.
+ * @param onVerifyEmail Called when the USER attempts to confirm email verification.
+ * @param onSendAgain Called when the USER requests another verification email.
+ * @param onSignOut Called when the USER chooses to sign out.
  */
 @Composable
 fun EmailVerificationScreen(

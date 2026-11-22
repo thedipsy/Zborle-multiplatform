@@ -27,11 +27,11 @@ import zborle.shared.generated.resources.profile
 import zborle.shared.generated.resources.username
 
 /**
- * Displays the user's profile information and an optional sign-out action.
+ * Displays the USER's profile information and an optional sign-out action.
  *
- * @param dialog State containing the user's profile details.
+ * @param dialog State containing the USER's profile details.
  * @param onDismissRequest Callback invoked when the dialog is dismissed.
- * @param onSignOut Optional callback invoked when the user signs out.
+ * @param onSignOut Optional callback invoked when the USER signs out.
  */
 @Composable
 fun ProfileDialog(

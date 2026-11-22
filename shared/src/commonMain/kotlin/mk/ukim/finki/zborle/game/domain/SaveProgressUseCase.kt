@@ -6,7 +6,7 @@ import mk.ukim.finki.zborle.game.domain.models.SavedGameProgress
 import mk.ukim.finki.zborle.game.utils.getCurrentDayId
 
 /**
- * Use case for saving the user's daily game progress.
+ * Use case for saving the USER's daily game progress.
  *
  * @property repository Repository used to persist game progress.
  */
@@ -15,9 +15,9 @@ class SaveProgressUseCase(
 ) {
 
     /**
-     * Saves the user's game progress for the current day.
+     * Saves the USER's game progress for the current day.
      *
-     * @param userId Unique identifier of the user.
+     * @param userId Unique identifier of the USER.
      * @param guesses List of guesses made during the game.
      * @param gameStatus Current status of the game.
      */

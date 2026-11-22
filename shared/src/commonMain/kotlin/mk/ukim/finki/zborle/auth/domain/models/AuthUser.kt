@@ -1,12 +1,12 @@
 package mk.ukim.finki.zborle.auth.domain.models
 
 /**
- * Represents an authenticated user.
+ * Represents an authenticated USER.
  *
- * @property uid Unique identifier of the user.
- * @property email Email address of the user.
- * @property displayName Display name of the user.
- * @property isEmailVerified Whether the user's email address is verified.
+ * @property uid Unique identifier of the USER.
+ * @property email Email address of the USER.
+ * @property displayName Display name of the USER.
+ * @property isEmailVerified Whether the USER's email address is verified.
  */
 data class AuthUser(
     val uid: String,

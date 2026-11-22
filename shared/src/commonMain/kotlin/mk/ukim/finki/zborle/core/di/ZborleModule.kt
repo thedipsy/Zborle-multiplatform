@@ -14,9 +14,12 @@ import mk.ukim.finki.zborle.auth.domain.SignOutUseCase
 import mk.ukim.finki.zborle.auth.domain.VerifyEmailUseCase
 import mk.ukim.finki.zborle.auth.domain.mappers.AuthErrorMapper
 import mk.ukim.finki.zborle.auth.presentation.AuthViewModel
+import mk.ukim.finki.zborle.core.data.mappers.GeneralErrorMapper
+import mk.ukim.finki.zborle.core.data.network.HttpClientFactory
+import mk.ukim.finki.zborle.core.domain.mappers.ErrorMapper
+import mk.ukim.finki.zborle.game.data.GameProgressDefaultRepository
 import mk.ukim.finki.zborle.game.data.WordDictionaryDefaultLocalDataSource
 import mk.ukim.finki.zborle.game.data.WordDictionaryLocalDataSource
-import mk.ukim.finki.zborle.game.data.GameProgressDefaultRepository
 import mk.ukim.finki.zborle.game.domain.GameProgressRepository
 import mk.ukim.finki.zborle.game.domain.LoadProgressUseCase
 import mk.ukim.finki.zborle.game.domain.SaveProgressUseCase
@@ -26,8 +29,22 @@ import mk.ukim.finki.zborle.game.domain.WordDictionaryRepository
 import mk.ukim.finki.zborle.game.presentation.GameViewModel
 import mk.ukim.finki.zborle.game.presentation.uistate.CreateExamplesUseCase
 import mk.ukim.finki.zborle.game.presentation.uistate.CreateGameUiState
+import mk.ukim.finki.zborle.user.data.UserDataSource
+import mk.ukim.finki.zborle.user.data.UserDefaultRepository
+import mk.ukim.finki.zborle.user.data.UserRemoteDataSource
+import mk.ukim.finki.zborle.user.domain.CreateUserUseCase
+import mk.ukim.finki.zborle.user.domain.UserRepository
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+
+val networkModule = module {
+    single {
+        HttpClientFactory.create(
+            baseUrl = "http://192.168.100.92:8080/",
+            authRepository = get(),
+        )
+    }
+}
 
 /**
  * Defines dependencies for game feature.
@@ -58,6 +75,17 @@ val gameModule = module {
     }
 }
 
+val generalModule = module {
+    single<ErrorMapper> { GeneralErrorMapper() }
+}
+
+val userModule = module {
+    single<UserDataSource> { UserRemoteDataSource(get()) }
+    single<UserRepository> { UserDefaultRepository(get()) }
+
+    factory { CreateUserUseCase(get(), get()) }
+}
+
 /**
  * Defines dependencies for authentication feature.
  */
@@ -84,6 +112,7 @@ val authModule = module {
             signInWithGoogle = get(),
             sendEmailVerification = get(),
             verifyEmail = get(),
+            createUser = get(),
         )
     }
 }

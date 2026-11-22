@@ -6,7 +6,7 @@ import mk.ukim.finki.zborle.core.domain.models.Outcome
 import mk.ukim.finki.zborle.core.domain.models.Result
 
 /**
- * Authenticates an existing user using email and password.
+ * Authenticates an existing USER using email and password.
  *
  * @param authRepository Repository responsible for authentication operations.
  */
@@ -16,7 +16,7 @@ class SignInWithEmailUseCase(
 ) {
 
     /**
-     * Signs in a user after trimming whitespace from the email address.
+     * Signs in a USER after trimming whitespace from the email address.
      *
      * @param email User's email address.
      * @param password User's password.

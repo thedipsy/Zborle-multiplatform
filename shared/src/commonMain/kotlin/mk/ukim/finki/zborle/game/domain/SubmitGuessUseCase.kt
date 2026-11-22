@@ -20,7 +20,7 @@ class SubmitGuessUseCase(
     /**
      * Validates and evaluates the submitted guess.
      *
-     * @param guess The word submitted by the user.
+     * @param guess The word submitted by the USER.
      * @param previousGuesses List of previously submitted words.
      * @return [CheckWordResult.Success] containing the evaluated guess,
      * or a [CheckWordResult.Error] if the guess is invalid.

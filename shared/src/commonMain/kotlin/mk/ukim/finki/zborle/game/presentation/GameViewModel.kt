@@ -107,7 +107,7 @@ class GameViewModel(
     }
 
     /**
-     * Invoked when the user inputs a letter.
+     * Invoked when the USER inputs a letter.
      *
      * @param letter The letter entered by the player.
      */
@@ -119,7 +119,7 @@ class GameViewModel(
     }
 
     /**
-     * Invoked when the user removes a letter.
+     * Invoked when the USER removes a letter.
      */
     fun onBackspaceClicked() {
         if (gameStatus.value != GameStatus.IN_PROGRESS || currentGuess.value.word.isEmpty()) return
@@ -175,12 +175,12 @@ class GameViewModel(
     }
 
 
-    /** Invoked when the user clicks on the question mark on top left corner. */
+    /** Invoked when the USER clicks on the question mark on top left corner. */
     fun onHowToPlayClicked() {
         dialog.value = DialogState.HowToPlay(guessExamples = guessExamples)
     }
 
-    /** Invoked when the user clicks on the profile on top right corner. */
+    /** Invoked when the USER clicks on the profile on top right corner. */
     fun onProfileShow() {
         val user = currentUser.value ?: return
 
@@ -191,7 +191,7 @@ class GameViewModel(
     }
 
     /**
-     * Invoked when the user dismisses a dialog.
+     * Invoked when the USER dismisses a dialog.
      */
     fun onDismissDialog() {
         dialog.value = null

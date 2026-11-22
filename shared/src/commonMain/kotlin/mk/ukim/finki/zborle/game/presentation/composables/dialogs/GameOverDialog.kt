@@ -19,7 +19,7 @@ import zborle.shared.generated.resources.did_not_guess_the_word
 import zborle.shared.generated.resources.game_over
 
 /**
- * Displays a dialog informing the user that the game is over.
+ * Displays a dialog informing the USER that the game is over.
  *
  * @param onDismissRequest callback invoked when the dialog is dismissed.
  */

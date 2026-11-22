@@ -6,7 +6,7 @@ import mk.ukim.finki.zborle.core.domain.models.Outcome
 import mk.ukim.finki.zborle.core.domain.models.Result
 
 /**
- * Refreshes the email verification status of the currently authenticated user.
+ * Refreshes the email verification status of the currently authenticated USER.
  *
  * @param authRepository Repository responsible for authentication operations.
  */
@@ -16,7 +16,7 @@ class VerifyEmailUseCase(
 ) {
 
     /**
-     * Checks whether the current user's email address has been verified.
+     * Checks whether the current USER's email address has been verified.
      */
     suspend operator fun invoke() =
         safeCall {

@@ -7,13 +7,16 @@ import mk.ukim.finki.zborle.auth.presentation.AuthScreen
 import mk.ukim.finki.zborle.auth.presentation.AuthViewModel
 import mk.ukim.finki.zborle.auth.presentation.EmailVerificationScreen
 import mk.ukim.finki.zborle.auth.presentation.uiState.UserAuthState
-import mk.ukim.finki.zborle.core.presentation.SessionViewModelScope
-import mk.ukim.finki.zborle.core.presentation.ZborleTheme
-import mk.ukim.finki.zborle.startup.StartupScreen
 import mk.ukim.finki.zborle.core.di.authModule
 import mk.ukim.finki.zborle.core.di.gameModule
+import mk.ukim.finki.zborle.core.di.generalModule
+import mk.ukim.finki.zborle.core.di.networkModule
 import mk.ukim.finki.zborle.core.di.platformModule
+import mk.ukim.finki.zborle.core.di.userModule
+import mk.ukim.finki.zborle.core.presentation.SessionViewModelScope
+import mk.ukim.finki.zborle.core.presentation.ZborleTheme
 import mk.ukim.finki.zborle.game.presentation.GameScreen
+import mk.ukim.finki.zborle.startup.StartupScreen
 import org.koin.compose.KoinApplication
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.dsl.koinConfiguration
@@ -30,7 +33,16 @@ fun App(
     val platformModule = platformModule()
     KoinApplication(
         configuration = koinConfiguration(
-            declaration = { modules(gameModule, authModule, platformModule) }
+            declaration = {
+                modules(
+                    networkModule,
+                    generalModule,
+                    userModule,
+                    gameModule,
+                    authModule,
+                    platformModule,
+                )
+            }
         ),
         content = {
             val authViewModel: AuthViewModel = koinViewModel()

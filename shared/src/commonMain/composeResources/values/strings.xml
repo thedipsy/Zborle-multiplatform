@@ -53,7 +53,17 @@
     <string name="user_does_not_exist">Корисникот не постои.</string>
     <string name="existing_user">Корисникот веќе постои. Ве молиме најавете се.</string>
     <string name="weak_password">Лозинката треба да се состои од минимум 6 карактери.</string>
+
     <string name="no_connection">Нема интернет конекција.</string>
+    <string name="request_timeout">Барањето траеше предолго. Обидете се повторно.</string>
+    <string name="unauthorized">Вашата сесија е невалидна или истечена. Најавете се повторно.</string>
+    <string name="forbidden">Немате дозвола за оваа акција.</string>
+    <string name="not_found">Бараните податоци не се пронајдени.</string>
+    <string name="bad_request">Невалидно барање. Проверете ги внесените податоци.</string>
+    <string name="conflict">Податоците се во конфликт со веќе постоечките податоци.</string>
+    <string name="server_error">Настана грешка на серверот. Обидете се повторно подоцна.</string>
+    <string name="unknown_error">Настана неочекувана грешка. Обидете се повторно.</string>
+
     <string name="error_not_enough_letters">Немате внесено доволно букви.</string>
     <string name="won">You found it!</string>
     <string name="congratulations">Честитки!</string>

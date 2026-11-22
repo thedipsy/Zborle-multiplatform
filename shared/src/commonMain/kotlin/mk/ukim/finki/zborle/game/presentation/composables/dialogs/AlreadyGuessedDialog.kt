@@ -16,7 +16,7 @@ import zborle.shared.generated.resources.already_guessed
 import zborle.shared.generated.resources.come_back_tomorrow
 
 /**
- * Displays a dialog informing the user that they have already guessed today's word.
+ * Displays a dialog informing the USER that they have already guessed today's word.
  *
  * @param onDismissRequest callback invoked when the dialog is dismissed.
  */

@@ -36,8 +36,8 @@ sealed interface DialogState {
     /**
      * Represents the state of the profile dialog.
      *
-     * @property name The user's name.
-     * @property email The user's email.
+     * @property name The USER's name.
+     * @property email The USER's email.
      */
     data class Profile(
         val name: String?,

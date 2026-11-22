@@ -6,7 +6,7 @@ import mk.ukim.finki.zborle.core.domain.models.Outcome
 import mk.ukim.finki.zborle.core.domain.models.Result
 
 /**
- * Sends an email verification message to the currently authenticated user.
+ * Sends an email verification message to the currently authenticated USER.
  *
  * @param authRepository Repository responsible for authentication operations.
  */
@@ -16,7 +16,7 @@ class SendEmailVerificationUseCase(
 ) {
 
     /**
-     * Requests a verification email for the current user.
+     * Requests a verification email for the current USER.
      */
     suspend operator fun invoke() =
         safeCall {
