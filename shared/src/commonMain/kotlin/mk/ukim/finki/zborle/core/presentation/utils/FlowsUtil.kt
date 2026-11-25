@@ -3,6 +3,21 @@ package mk.ukim.finki.zborle.core.presentation.utils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
+/**
+ * Combines six flows into a single flow using the latest emitted values.
+ *
+ * Emits a new value whenever any source flow emits, after all six flows
+ * have emitted at least once.
+ *
+ * @param flow First source flow.
+ * @param flow2 Second source flow.
+ * @param flow3 Third source flow.
+ * @param flow4 Fourth source flow.
+ * @param flow5 Fifth source flow.
+ * @param flow6 Sixth source flow.
+ * @param transform Suspended function that transforms the latest values into a result.
+ * @return A flow emitting the transformed results.
+ */
 @Suppress("UNCHECKED_CAST")
 fun <T1, T2, T3, T4, T5, T6, R> combine(
     flow: Flow<T1>,

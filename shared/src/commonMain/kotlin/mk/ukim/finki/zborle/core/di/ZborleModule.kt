@@ -16,6 +16,7 @@ import mk.ukim.finki.zborle.auth.domain.mappers.AuthErrorMapper
 import mk.ukim.finki.zborle.auth.presentation.AuthViewModel
 import mk.ukim.finki.zborle.core.data.mappers.GeneralErrorMapper
 import mk.ukim.finki.zborle.core.data.network.HttpClientFactory
+import mk.ukim.finki.zborle.core.domain.mappers.ErrorMapper
 import mk.ukim.finki.zborle.game.data.GameProgressDefaultRepository
 import mk.ukim.finki.zborle.game.data.local.DeviceIdProvider
 import mk.ukim.finki.zborle.game.data.local.GameProgressLocalDataSource
@@ -110,7 +111,7 @@ val gameModule = module {
 }
 
 val generalModule = module {
-    single<GeneralErrorMapper> { GeneralErrorMapper() }
+    single<ErrorMapper> { GeneralErrorMapper() }
 }
 
 val userModule = module {

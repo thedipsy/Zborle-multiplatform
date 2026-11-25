@@ -11,8 +11,18 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import mk.ukim.finki.zborle.auth.domain.AuthRepository
 
+/**
+ * Factory responsible for creating and configuring an HTTP client.
+ */
 object HttpClientFactory {
 
+    /**
+     * Creates a configured Ktor HTTP client.
+     *
+     * @param baseUrl Base URL for API requests.
+     * @param authRepository Repository used to retrieve the Firebase ID token.
+     * @return An HTTP client configured for authenticated JSON requests.
+     */
     fun create(
         baseUrl: String,
         authRepository: AuthRepository,

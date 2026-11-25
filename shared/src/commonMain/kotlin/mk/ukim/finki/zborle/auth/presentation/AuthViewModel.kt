@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mk.ukim.finki.zborle.auth.domain.ObserveAuthStateUseCase
@@ -52,10 +53,12 @@ class AuthViewModel(
     private val createUser: CreateUserUseCase,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<AuthUiState>(
-        AuthUiState.Login(authState = UserAuthState.Loading)
-    )
+    private val _uiState =
+        MutableStateFlow<AuthUiState>(AuthUiState.Login(authState = UserAuthState.Loading))
     val uiState = _uiState.asStateFlow()
+
+    // keeps track whether the user is freshly logging in or restoring session
+    private var isNewLogin: Boolean = false
 
     init {
         observeAuthentication()
@@ -170,14 +173,7 @@ class AuthViewModel(
                     }
                 }
 
-                is Outcome.Failure -> {
-                    _uiState.update {
-                        it.copy(
-                            errorMessage = UiText.StringResourceId(result.error.errorMessage),
-                            isGoogleLoading = false,
-                        )
-                    }
-                }
+                is Outcome.Failure -> setError(error = result.error.errorMessage)
             }
         }
     }
@@ -232,14 +228,7 @@ class AuthViewModel(
                     _uiState.update { it.copy(isGoogleLoading = false) }
                 }
 
-                is Outcome.Failure -> {
-                    _uiState.update {
-                        it.copy(
-                            errorMessage = UiText.StringResourceId(result.error.errorMessage),
-                            isGoogleLoading = false,
-                        )
-                    }
-                }
+                is Outcome.Failure -> setError(error = result.error.errorMessage)
             }
         }
     }
@@ -264,14 +253,7 @@ class AuthViewModel(
                     _uiState.update { it.copy(isLoading = false) }
                 }
 
-                is Outcome.Failure -> {
-                    _uiState.update {
-                        it.copy(
-                            errorMessage = UiText.StringResourceId(result.error.errorMessage),
-                            isLoading = false,
-                        )
-                    }
-                }
+                is Outcome.Failure -> setError(error = result.error.errorMessage)
 
             }
         }
@@ -288,15 +270,7 @@ class AuthViewModel(
                     _uiState.update { it.copy(isLoading = false) }
                 }
 
-                is Outcome.Failure -> {
-                    _uiState.update {
-                        it.copy(
-                            errorMessage = UiText.StringResourceId(result.error.errorMessage),
-                            isLoading = false,
-                        )
-                    }
-                }
-
+                is Outcome.Failure -> setError(error = result.error.errorMessage)
             }
         }
     }
@@ -314,49 +288,19 @@ class AuthViewModel(
         if (!validateEmail(email)) return
         if (state is AuthUiState.Register && !checkIfPasswordsMatch(state)) return
 
-        when (state) {
-            is AuthUiState.Register ->
-                register(email, password)
-
-            is AuthUiState.Login ->
-                signIn(email, password)
-        }
-    }
-
-    private fun register(email: String, password: String) {
         _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            when (val result = registerWithEmail(email = email, password = password)) {
-                is Outcome.Success -> { /* ignore result */
-                }
+            val result = when (state) {
+                is AuthUiState.Register ->
+                    registerWithEmail(email = email, password = password)
 
-                is Outcome.Failure -> {
-                    _uiState.update {
-                        it.copy(
-                            errorMessage = UiText.StringResourceId(result.error.errorMessage),
-                            isLoading = false,
-                        )
-                    }
-                }
+                is AuthUiState.Login ->
+                    signInWithEmail(email = email, password = password)
             }
-        }
-    }
+            when (result) {
+                is Outcome.Success -> Unit /* ignore result */
 
-    private fun signIn(email: String, password: String) {
-        _uiState.update { it.copy(isLoading = true) }
-        viewModelScope.launch {
-            when (val result = signInWithEmail(email = email, password = password)) {
-                is Outcome.Success -> { /* ignore result */
-                }
-
-                is Outcome.Failure -> {
-                    _uiState.update {
-                        it.copy(
-                            errorMessage = UiText.StringResourceId(result.error.errorMessage),
-                            isLoading = false,
-                        )
-                    }
-                }
+                is Outcome.Failure -> setError(error = result.error.errorMessage)
             }
         }
     }
@@ -412,17 +356,23 @@ class AuthViewModel(
 
     private fun observeAuthentication() {
         viewModelScope.launch {
-            observeAuthState().collect { user ->
-                _uiState.update { state ->
+            observeAuthState()
+                .distinctUntilChangedBy { user ->
+                    user?.uid to user?.isEmailVerified
+                }
+                .collect { user ->
                     if (user == null) {
-                        state.copy(
-                            authState = UserAuthState.Unauthenticated,
-                            isLoading = false,
-                            isGoogleLoading = false,
-                        )
+                        isNewLogin = true
+                        _uiState.update { state ->
+                            state.copy(
+                                authState = UserAuthState.Unauthenticated,
+                                isLoading = false,
+                                isGoogleLoading = false,
+                            )
+                        }
                     } else {
                         onSuccess(user)
-                        AuthUiState.Login(
+                        _uiState.value = AuthUiState.Login(
                             authState = UserAuthState.Authenticated(
                                 userId = user.uid,
                                 email = user.email,
@@ -431,15 +381,23 @@ class AuthViewModel(
                         )
                     }
                 }
-            }
         }
     }
 
-    private fun onSuccess(user: AuthUser) {
-        if (user.isEmailVerified) {
-            viewModelScope.launch {
-                createUser(user)
-            }
+    private fun setError(error: StringResource) {
+        _uiState.update {
+            it.copy(
+                errorMessage = UiText.StringResourceId(error),
+                isLoading = false,
+                isGoogleLoading = false,
+            )
+        }
+    }
+
+    private suspend fun onSuccess(user: AuthUser) {
+        if (user.isEmailVerified && isNewLogin) {
+            createUser(user)
+            isNewLogin = false
         }
     }
 

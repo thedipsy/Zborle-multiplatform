@@ -9,6 +9,7 @@ import mk.ukim.finki.zborle.core.domain.models.Result
  * Authenticates a USER using Google credentials.
  *
  * @param authRepository Repository responsible for authentication operations.
+ * @param errorMapper Maps authentication exceptions to domain-specific errors.
  */
 class SignInWithGoogleUseCase(
     private val authRepository: AuthRepository,
@@ -29,7 +30,7 @@ class SignInWithGoogleUseCase(
             )
         }.let { result ->
             when (result) {
-                is Result.Success<*> -> Outcome.Success(data = result.data)
+                is Result.Success -> Outcome.Success(data = result.data)
                 is Result.Error -> Outcome.Failure(error = errorMapper.fromException(result.exception))
             }
         }

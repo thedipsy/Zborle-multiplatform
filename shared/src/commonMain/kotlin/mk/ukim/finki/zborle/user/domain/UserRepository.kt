@@ -1,10 +1,14 @@
 package mk.ukim.finki.zborle.user.domain
 
-import mk.ukim.finki.zborle.user.data.models.UserResponse
-
+/**
+ * Repository interface for managing user data through the backend.
+ */
 interface UserRepository {
 
-    suspend fun getUser(): UserResponse
-
+    /**
+     * Creates a user profile in the backend.
+     *
+     * @param displayName Display name of the user.
+     */
     suspend fun createUser(displayName: String)
 }

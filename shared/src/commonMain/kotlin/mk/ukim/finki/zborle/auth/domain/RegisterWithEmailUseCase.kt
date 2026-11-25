@@ -26,7 +26,7 @@ class RegisterWithEmailUseCase(
             authRepository.registerWithEmail(email = email.trim(), password = password)
         }.let { result ->
             when (result) {
-                is Result.Success<*> -> Outcome.Success(data = result.data)
+                is Result.Success -> Outcome.Success(data = result.data)
                 is Result.Error -> Outcome.Failure(error = errorMapper.fromException(result.exception))
             }
         }

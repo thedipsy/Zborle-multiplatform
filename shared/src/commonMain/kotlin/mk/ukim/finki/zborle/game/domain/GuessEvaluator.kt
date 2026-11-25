@@ -4,8 +4,26 @@ import mk.ukim.finki.zborle.game.domain.models.GuessState
 import mk.ukim.finki.zborle.game.domain.models.LetterResult
 import mk.ukim.finki.zborle.game.domain.models.LetterStatus
 
+/**
+ * Evaluates player guesses against the correct word.
+ *
+ * Determines the status of each letter using a two-pass evaluation
+ * algorithm that correctly handles repeated letters.
+ */
 object GuessEvaluator {
 
+    /**
+     * Evaluates a guessed word against the correct answer.
+     *
+     * First identifies letters in their correct positions, then evaluates
+     * remaining letters for partial matches while respecting their
+     * available occurrences in the answer.
+     *
+     * @param guess Word submitted by the player.
+     * @param answer Correct word for the daily game.
+     * @return [GuessState] containing the guessed word and its evaluated letter results.
+     * @throws IllegalArgumentException If the guess and answer have different lengths.
+     */
     fun evaluate(
         guess: String,
         answer: String,

@@ -12,6 +12,11 @@ import zborle.shared.generated.resources.server_error
 import zborle.shared.generated.resources.unauthorized
 import zborle.shared.generated.resources.unknown_error
 
+/**
+ * Represents general errors that can occur during network and API operations.
+ *
+ * @property errorMessage Localized string resource describing the error.
+ */
 enum class GeneralError(
     override val errorMessage: StringResource,
 ) : Error {

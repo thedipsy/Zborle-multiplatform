@@ -1,10 +1,16 @@
 package mk.ukim.finki.zborle.user.data
 
 import mk.ukim.finki.zborle.user.data.models.UserRequest
-import mk.ukim.finki.zborle.user.data.models.UserResponse
 
+/**
+ * Data source interface for user-related backend operations.
+ */
 interface UserDataSource {
-    suspend fun getUser(): UserResponse
 
-    suspend fun createUser(request: UserRequest): UserResponse
+    /**
+     * Sends a request to create a user profile in the backend.
+     *
+     * @param request Request containing the user's profile information.
+     */
+    suspend fun createUser(request: UserRequest)
 }

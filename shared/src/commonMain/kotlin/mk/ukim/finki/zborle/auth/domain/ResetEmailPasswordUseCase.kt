@@ -25,7 +25,7 @@ class ResetEmailPasswordUseCase(
             authRepository.sendPasswordResetEmail(email = email.trim())
         }.let { result ->
             when (result) {
-                is Result.Success<*> -> Outcome.Success(data = result.data)
+                is Result.Success -> Outcome.Success(data = result.data)
                 is Result.Error -> Outcome.Failure(error = errorMapper.fromException(result.exception))
             }
         }
