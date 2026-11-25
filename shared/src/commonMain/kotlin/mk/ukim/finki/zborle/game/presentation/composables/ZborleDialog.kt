@@ -25,6 +25,6 @@ fun ZborleDialog(
     DialogState.Congratulations -> CongratulationsDialog(onDismissRequest)
     DialogState.GameOver -> GameOverDialog(onDismissRequest)
     is DialogState.HowToPlay -> HowToPlayDialog(dialog.guessExamples, onDismissRequest)
-    is DialogState.StatisticsDialogState -> StatisticsDialog(dialog, onDismissRequest)
+    is DialogState.Statistics -> StatisticsDialog(dialog, onDismissRequest)
     is DialogState.Profile -> ProfileDialog(dialog, onDismissRequest, onSignOut)
 }

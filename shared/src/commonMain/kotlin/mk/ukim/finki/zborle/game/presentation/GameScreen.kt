@@ -1,25 +1,38 @@
 package mk.ukim.finki.zborle.game.presentation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import mk.ukim.finki.zborle.core.presentation.ZborleTheme
 import mk.ukim.finki.zborle.core.presentation.composables.MacedonianKeyboard
 import mk.ukim.finki.zborle.game.domain.models.GameStatus
 import mk.ukim.finki.zborle.game.presentation.composables.ZborleBoard
@@ -28,8 +41,11 @@ import mk.ukim.finki.zborle.game.presentation.composables.ZborleToolbar
 import mk.ukim.finki.zborle.game.presentation.composables.guessAttemptsPreview
 import mk.ukim.finki.zborle.game.presentation.composables.letterInputStatePreview
 import mk.ukim.finki.zborle.game.presentation.uistate.GameState
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import zborle.shared.generated.resources.Res
+import zborle.shared.generated.resources.no_ownership
 
 /**
  * Displays the game screen.
@@ -46,7 +62,7 @@ fun GameScreen(
         parameters = { parametersOf(userId) }
     )
     LifecycleResumeEffect(viewModel) {
-        viewModel.observeNewDay()
+        viewModel.onResume()
         onPauseOrDispose { viewModel.stopObservingNewDay() }
     }
     GameScreen(
@@ -56,7 +72,7 @@ fun GameScreen(
         onDialogDismiss = viewModel::onDismissDialog,
         onHowToPlayClicked = viewModel::onHowToPlayClicked,
         onEnterClicked = viewModel::onEnterClicked,
-        onStatisticsClicked = {},
+        onStatisticsClicked = viewModel::onPlayerStatisticsClicked,
         onProfileShow = viewModel::onProfileShow,
         onSignOut = onSignOut,
     )
@@ -87,33 +103,40 @@ fun GameScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .navigationBarsPadding()
-                    .padding(vertical = 12.dp)
             ) {
                 ZborleToolbar(
                     onHowToIconClick = onHowToPlayClicked,
                     onStatisticsIconClick = onStatisticsClicked,
                     onProfileShow = onProfileShow,
                 )
-                Spacer(modifier = Modifier.height(16.dp))
-                ZborleBoard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(2f),
-                    guessAttempts = uiState.guessAttempts
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                MacedonianKeyboard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    letterInputState = uiState.letterInputState,
-                    onEnterClicked = onEnterClicked,
-                    onLetterEntered = onInputEntered,
-                    onBackspaceClicked = onInputRemoved,
-                )
 
+                Box {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        ZborleBoard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(2f),
+                            guessAttempts = uiState.guessAttempts
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        MacedonianKeyboard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
+                            letterInputState = uiState.letterInputState,
+                            onEnterClicked = onEnterClicked,
+                            onLetterEntered = onInputEntered,
+                            onBackspaceClicked = onInputRemoved,
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                    }
+                    if (uiState.isReadOnly) {
+                        NoOwnershipOverlay()
+                    }
+                }
             }
-
             uiState.dialog?.let { dialog ->
                 ZborleDialog(
                     dialog = dialog,
@@ -133,6 +156,36 @@ fun GameScreen(
     }
 }
 
+@Composable
+private fun NoOwnershipOverlay() =
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.6f))
+            .pointerInput(Unit) {
+                detectTapGestures { }
+            },
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(top = 150.dp, start = 32.dp, end = 32.dp, bottom = 32.dp)
+                .heightIn(min = 72.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(ZborleTheme.buttonColors.background)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = stringResource(Res.string.no_ownership),
+                fontSize = 18.sp,
+                textAlign = TextAlign.Center,
+                color = Color.White
+            )
+        }
+    }
+
 
 @Preview
 @Composable
@@ -145,6 +198,7 @@ fun GameScreenPreview() =
                 letterInputState = letterInputStatePreview,
                 dialog = null,
                 errorMessage = null,
+                isReadOnly = false,
             ),
             onInputEntered = {},
             onInputRemoved = {},
@@ -156,3 +210,30 @@ fun GameScreenPreview() =
             onProfileShow = {},
         )
     }
+
+@Preview
+@Composable
+fun GameScreenReadOnlyPreview() =
+    ZborleTheme {
+        Surface {
+            GameScreen(
+                uiState = GameState(
+                    guessAttempts = guessAttemptsPreview,
+                    gameStatus = GameStatus.IN_PROGRESS,
+                    letterInputState = letterInputStatePreview,
+                    dialog = null,
+                    errorMessage = null,
+                    isReadOnly = true,
+                ),
+                onInputEntered = {},
+                onInputRemoved = {},
+                onDialogDismiss = {},
+                onEnterClicked = {},
+                onStatisticsClicked = {},
+                onHowToPlayClicked = {},
+                onSignOut = {},
+                onProfileShow = {},
+            )
+        }
+    }
+

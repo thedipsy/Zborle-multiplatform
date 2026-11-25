@@ -1,8 +1,6 @@
 package mk.ukim.finki.zborle.game.domain
 
 import mk.ukim.finki.zborle.game.domain.models.GuessState
-import mk.ukim.finki.zborle.game.domain.models.LetterResult
-import mk.ukim.finki.zborle.game.domain.models.LetterStatus
 import org.jetbrains.compose.resources.StringResource
 import zborle.shared.generated.resources.Res
 import zborle.shared.generated.resources.duplicate_word
@@ -17,72 +15,24 @@ class SubmitGuessUseCase(
     private val repository: WordDictionaryRepository,
 ) {
 
-    /**
-     * Validates and evaluates the submitted guess.
-     *
-     * @param guess The word submitted by the USER.
-     * @param previousGuesses List of previously submitted words.
-     * @return [CheckWordResult.Success] containing the evaluated guess,
-     * or a [CheckWordResult.Error] if the guess is invalid.
-     */
     suspend operator fun invoke(
         guess: String,
         previousGuesses: List<String>,
-    ): CheckWordResult {
-        if (previousGuesses.contains(guess)) {
-            return CheckWordResult.Error.AlreadyGuessed
-        }
-        if (!repository.isValidWord(guess)) {
-            return CheckWordResult.Error.WordNotFound
-        }
+    ): CheckWordResult =
+        when {
+            previousGuesses.contains(guess) -> CheckWordResult.Error.AlreadyGuessed
 
-        val answer = repository.getDailyWord()
+            !repository.isValidWord(guess) -> CheckWordResult.Error.WordNotFound
 
-        if (!repository.isValidWord(guess)) {
-            return CheckWordResult.Error.WordNotFound
-        }
-
-        val statuses = MutableList(guess.length) { LetterStatus.NOT_CORRECT }
-        val remainingLetters = mutableMapOf<Char, Int>()
-
-        // First pass: correct positions
-        for (index in guess.indices) {
-            val letter = guess[index]
-            val answerLetter = answer[index]
-
-            if (letter == answerLetter) {
-                statuses[index] = LetterStatus.CORRECT
-            } else {
-                remainingLetters[answerLetter] =
-                    (remainingLetters[answerLetter] ?: 0) + 1
+            else -> {
+                val answer = repository.getDailyWord()
+                val evaluatedGame = GuessEvaluator.evaluate(
+                    guess = guess,
+                    answer = answer,
+                )
+                CheckWordResult.Success(evaluatedGame)
             }
         }
-
-        // Second pass: partially correct positions
-        for (index in guess.indices) {
-            if (statuses[index] == LetterStatus.CORRECT) continue
-
-            val letter = guess[index]
-            val remaining = remainingLetters[letter] ?: 0
-
-            if (remaining > 0) {
-                statuses[index] = LetterStatus.PARTIALLY_CORRECT
-                remainingLetters[letter] = remaining - 1
-            }
-        }
-
-        return CheckWordResult.Success(
-            GuessState(
-                word = guess,
-                results = guess.mapIndexed { index, letter ->
-                    LetterResult(
-                        letter = letter,
-                        status = statuses[index],
-                    )
-                },
-            )
-        )
-    }
 }
 
 /**

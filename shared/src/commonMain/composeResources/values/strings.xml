@@ -65,6 +65,7 @@
     <string name="unknown_error">Настана неочекувана грешка. Обидете се повторно.</string>
 
     <string name="error_not_enough_letters">Немате внесено доволно букви.</string>
+    <string name="no_ownership">Денешното зборле е веќе активно на друг уред.</string>
     <string name="won">You found it!</string>
     <string name="congratulations">Честитки!</string>
     <string name="already_guessed">Зборле е завршен за денес!</string>

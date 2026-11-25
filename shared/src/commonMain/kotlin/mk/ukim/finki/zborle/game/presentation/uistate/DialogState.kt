@@ -1,6 +1,8 @@
 package mk.ukim.finki.zborle.game.presentation.uistate
 
 import mk.ukim.finki.zborle.game.domain.models.GuessExamples
+import mk.ukim.finki.zborle.statistics.domain.model.PlayerStatistics
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * Sealed interface representing different dialog states in the Zborle game.
@@ -18,20 +20,18 @@ sealed interface DialogState {
     /** Represents the dialog state for explaining the game rules. */
     data class HowToPlay(val guessExamples: GuessExamples) : DialogState
 
-    /**
-     * Represents the state of the statistics dialog, showing game performance details.
-     *
-     * @property gamesPlayed The number of games played.
-     * @property gamesWon The number of games won.
-     * @property winPercentage The win percentage of the player.
-     * @property averageAttempts The average number of attempts per game.
-     */
-    data class StatisticsDialogState(
-        val gamesPlayed: String? = null,
-        val gamesWon: String? = null,
-        val winPercentage: String? = null,
-        val averageAttempts: String? = null
-    ) : DialogState
+
+    sealed interface Statistics : DialogState {
+
+        data object Loading : Statistics
+
+        /**
+         * Represents the state of the statistics dialog, showing game performance details.
+         */
+        data class Content(val statistics: PlayerStatistics) : Statistics
+
+        data class Error(val message: StringResource): Statistics
+    }
 
     /**
      * Represents the state of the profile dialog.

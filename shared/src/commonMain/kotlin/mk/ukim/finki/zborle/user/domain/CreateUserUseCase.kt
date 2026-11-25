@@ -1,14 +1,14 @@
 package mk.ukim.finki.zborle.user.domain
 
 import mk.ukim.finki.zborle.auth.domain.models.AuthUser
+import mk.ukim.finki.zborle.core.data.mappers.GeneralErrorMapper
 import mk.ukim.finki.zborle.core.data.utils.safeCall
-import mk.ukim.finki.zborle.core.domain.mappers.ErrorMapper
 import mk.ukim.finki.zborle.core.domain.models.Outcome
 import mk.ukim.finki.zborle.core.domain.models.Result
 
 class CreateUserUseCase(
     private val repository: UserRepository,
-    private val errorMapper: ErrorMapper,
+    private val errorMapper: GeneralErrorMapper,
 ) {
 
     suspend operator fun invoke(user: AuthUser) =

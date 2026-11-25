@@ -1,6 +1,6 @@
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import mk.ukim.finki.zborle.game.data.WordDictionaryLocalDataSource
+import mk.ukim.finki.zborle.game.data.local.WordDictionaryLocalDataSource
 import mk.ukim.finki.zborle.game.domain.WordDictionaryRepository
 import mk.ukim.finki.zborle.game.utils.deterministicShuffle
 import kotlin.time.Clock

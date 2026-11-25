@@ -1,4 +1,4 @@
-package mk.ukim.finki.zborle.game.data
+package mk.ukim.finki.zborle.game.data.local
 
 import zborle.shared.generated.resources.Res
 

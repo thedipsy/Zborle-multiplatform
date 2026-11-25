@@ -6,4 +6,7 @@ object ApiEndpoints {
 
     const val USER = "$BASE/users/me"
 
+    const val GAME = "$BASE/game/"
+
+    const val STATISTICS = "$BASE/statistics"
 }

@@ -17,23 +17,29 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import mk.ukim.finki.zborle.auth.domain.ObserveAuthStateUseCase
+import mk.ukim.finki.zborle.core.domain.models.Outcome
 import mk.ukim.finki.zborle.core.presentation.UiText
+import mk.ukim.finki.zborle.core.presentation.utils.combine
 import mk.ukim.finki.zborle.game.domain.CheckWordResult
 import mk.ukim.finki.zborle.game.domain.LoadProgressUseCase
 import mk.ukim.finki.zborle.game.domain.SaveProgressUseCase
 import mk.ukim.finki.zborle.game.domain.StartGameUseCase
 import mk.ukim.finki.zborle.game.domain.SubmitGuessUseCase
+import mk.ukim.finki.zborle.game.domain.SyncGameProgressUseCase
 import mk.ukim.finki.zborle.game.domain.models.CurrentGuessState
 import mk.ukim.finki.zborle.game.domain.models.GameRules
 import mk.ukim.finki.zborle.game.domain.models.GameStatus
+import mk.ukim.finki.zborle.game.domain.models.GameSyncResult
 import mk.ukim.finki.zborle.game.domain.models.GuessAttempts
 import mk.ukim.finki.zborle.game.domain.models.GuessState
 import mk.ukim.finki.zborle.game.domain.models.LetterStatus
+import mk.ukim.finki.zborle.game.domain.models.SavedGameProgress
 import mk.ukim.finki.zborle.game.presentation.uistate.CreateExamplesUseCase
 import mk.ukim.finki.zborle.game.presentation.uistate.CreateGameUiState
 import mk.ukim.finki.zborle.game.presentation.uistate.DialogState
 import mk.ukim.finki.zborle.game.presentation.uistate.GameState
 import mk.ukim.finki.zborle.game.utils.getCurrentDayId
+import mk.ukim.finki.zborle.statistics.domain.GetPlayerStatisticsUseCase
 import zborle.shared.generated.resources.Res
 import zborle.shared.generated.resources.error_not_enough_letters
 import kotlin.time.Clock
@@ -52,6 +58,8 @@ class GameViewModel(
     private val submitGuess: SubmitGuessUseCase,
     private val saveProgress: SaveProgressUseCase,
     private val loadProgress: LoadProgressUseCase,
+    private val syncGameProgress: SyncGameProgressUseCase,
+    private val getPlayerStatistics: GetPlayerStatisticsUseCase,
     observeAuthState: ObserveAuthStateUseCase,
     createExamples: CreateExamplesUseCase,
 ) : ViewModel() {
@@ -64,7 +72,8 @@ class GameViewModel(
     private val dialog: MutableStateFlow<DialogState?> = MutableStateFlow(null)
     private val error: MutableStateFlow<UiText?> = MutableStateFlow(null)
     private val gameStatus = MutableStateFlow(GameStatus.IN_PROGRESS)
-    private var isGameInitialized = false
+    private val isReadOnly = MutableStateFlow(false)
+    private var isSyncing = false
     private var observeNewDayJob: Job? = null
     private var currentDayId = getCurrentDayId()
 
@@ -84,6 +93,7 @@ class GameViewModel(
         letterInputState,
         dialog,
         gameStatus,
+        isReadOnly,
         createUiState::invoke,
     ).combine(error) { uiState, error ->
         uiState.copy(errorMessage = error)
@@ -96,6 +106,7 @@ class GameViewModel(
             letterInputState = letterInputState.value,
             dialogState = dialog.value,
             gameStatus = gameStatus.value,
+            isReadOnly = isReadOnly.value,
         )
     )
 
@@ -103,6 +114,7 @@ class GameViewModel(
         viewModelScope.launch {
             startGame()
             restoreGameProgress()
+            sync()
         }
     }
 
@@ -132,7 +144,7 @@ class GameViewModel(
 
     fun onEnterClicked() {
         error.value = null
-        if (gameStatus.value != GameStatus.IN_PROGRESS) return
+        if (gameStatus.value != GameStatus.IN_PROGRESS || isSyncing || isReadOnly.value) return
         if (!currentGuess.value.isComplete) {
             error.value = UiText.StringResourceId(Res.string.error_not_enough_letters)
             return
@@ -169,6 +181,25 @@ class GameViewModel(
                         guesses = guessAttempts.value,
                         gameStatus = gameStatus.value,
                     )
+                    sync()
+                }
+            }
+        }
+    }
+
+    /**
+     * Invoked when the user cliks on player statistics dialog.
+     */
+    fun onPlayerStatisticsClicked() {
+        viewModelScope.launch {
+            dialog.value = DialogState.Statistics.Loading
+
+            when (val outcome = getPlayerStatistics()) {
+                is Outcome.Success ->
+                    dialog.value = DialogState.Statistics.Content(statistics = outcome.data)
+
+                is Outcome.Failure -> {
+                    dialog.value = DialogState.Statistics.Error(outcome.error.errorMessage)
                 }
             }
         }
@@ -240,20 +271,39 @@ class GameViewModel(
         observeNewDayJob = null
     }
 
-    private suspend fun restoreGameProgress() {
-        val progress = loadProgress(userId)
+    private fun sync() {
+        viewModelScope.launch {
+            isSyncing = true
+            when (val result = syncGameProgress(userId = userId)) {
+                is Outcome.Failure -> {
 
-        if (progress != null) {
-            guessAttempts.value = progress.guesses
-            gameStatus.value = progress.status
+                }
 
-            guessAttempts.value.forEach { guess ->
-                updateLetterInputState(guess)
+                is Outcome.Success -> {
+                    when (result.data) {
+                        is GameSyncResult.Success -> restoreProgress(result.data.progress)
+                        is GameSyncResult.ReadOnly -> restoreProgress(result.data.progress)
+
+                        GameSyncResult.NothingToSync,
+                        GameSyncResult.Offline -> Unit
+
+                        is GameSyncResult.Error -> {
+                            // We'll handle synchronization errors later.
+                        }
+                    }
+                }
             }
+            isSyncing = false
         }
     }
 
+    private suspend fun restoreGameProgress() {
+        val progress = loadProgress(userId)
+        progress?.let(::restoreProgress)
+    }
+
     private suspend fun resetDailyGame() {
+        isReadOnly.value = false
         currentGuess.value = CurrentGuessState()
         guessAttempts.value = emptyList()
         letterInputState.value = initialLetterInputState
@@ -262,6 +312,7 @@ class GameViewModel(
 
         startGame()
         restoreGameProgress()
+        sync()
     }
 
     private fun clearCurrentGuess() {
@@ -296,6 +347,24 @@ class GameViewModel(
     private fun checkIfWon() =
         guessAttempts.value.lastOrNull()?.results?.all { it.status == LetterStatus.CORRECT }
             ?: false
+
+    private fun restoreProgress(progress: SavedGameProgress) {
+        guessAttempts.value = progress.guesses
+        gameStatus.value = progress.status
+        isReadOnly.value = progress.readOnly
+
+        currentGuess.value = CurrentGuessState()
+        letterInputState.value = initialLetterInputState
+
+        progress.guesses.forEach { guess ->
+            updateLetterInputState(guess)
+        }
+    }
+
+    fun onResume() {
+        observeNewDay()
+        sync()
+    }
 
     companion object {
         private val MACEDONIAN_KEYBOARD = listOf(

@@ -27,7 +27,6 @@ object HttpClientFactory {
         install(createClientPlugin("FirebaseAuthentication") {
             onRequest { request, _ ->
                 val token = authRepository.getIdToken()
-                println("ANDROID TOKEN HASH: ${token?.hashCode()}")
                 token?.let {
                     request.headers[HttpHeaders.Authorization] = "Bearer $token"
                 }

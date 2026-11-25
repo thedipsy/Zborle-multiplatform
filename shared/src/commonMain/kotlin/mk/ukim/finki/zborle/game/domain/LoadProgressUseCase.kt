@@ -1,5 +1,7 @@
 package mk.ukim.finki.zborle.game.domain
 
+import mk.ukim.finki.zborle.game.utils.getCurrentDayId
+
 /**
  * Use case for loading the USER's daily game progress.
  *
@@ -16,5 +18,8 @@ class LoadProgressUseCase(
      * @return The saved game progress, or `null` if no progress exists.
      */
     suspend operator fun invoke(userId: String) =
-        repository.loadProgress(userId)
+        repository.loadProgress(
+            userId = userId,
+            dayId = getCurrentDayId(),
+        )
 }

@@ -35,7 +35,8 @@ class CreateGameUiState {
         guessAttempts: GuessAttempts,
         letterInputState: LinkedHashMap<String, LetterStatus>,
         dialogState: DialogState?,
-        gameStatus: GameStatus
+        gameStatus: GameStatus,
+        isReadOnly: Boolean,
     ): GameState {
         val attempts = buildList(GameRules.MAX_ATTEMPTS) {
             addAll(guessAttempts.take(GameRules.MAX_ATTEMPTS))
@@ -54,7 +55,8 @@ class CreateGameUiState {
             guessAttempts = attempts,
             gameStatus = gameStatus,
             letterInputState = letterInputState.toList(),
-            dialog = dialogState
+            dialog = dialogState,
+            isReadOnly = isReadOnly,
         )
     }
 

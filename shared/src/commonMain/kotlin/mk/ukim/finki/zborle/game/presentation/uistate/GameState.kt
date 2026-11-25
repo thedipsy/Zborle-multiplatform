@@ -20,4 +20,5 @@ data class GameState(
     val letterInputState: List<Pair<String, LetterStatus>>, // TODO check ?
     val dialog: DialogState?,
     val errorMessage: UiText? = null,
+    val isReadOnly: Boolean,
 )

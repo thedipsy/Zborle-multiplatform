@@ -12,4 +12,9 @@ import kotlinx.serialization.Serializable
 data class SavedGameProgress(
     val guesses: List<GuessState>,
     val status: GameStatus,
+
+    val revision: Long = 0L,
+    val originDeviceId: String? = null,
+    val readOnly: Boolean = false,
+    val syncedGuesses: List<String> = emptyList(),
 )

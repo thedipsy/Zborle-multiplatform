@@ -1,5 +1,6 @@
 package mk.ukim.finki.zborle.game.domain
 
+import mk.ukim.finki.zborle.game.domain.models.GameSyncResult
 import mk.ukim.finki.zborle.game.domain.models.SavedGameProgress
 
 interface GameProgressRepository {
@@ -17,9 +18,10 @@ interface GameProgressRepository {
      * Loads the USER's saved progress for the current day.
      *
      * @param userId Unique identifier of the USER.
+     * @param dayId Identifier of the game day.
      * @return The saved game progress, or `null` if no progress exists.
      */
-    suspend fun loadProgress(userId: String): SavedGameProgress?
+    suspend fun loadProgress(userId: String, dayId: Long): SavedGameProgress?
 
     /**
      * Removes the USER's saved game progress for the specified day.
@@ -28,4 +30,12 @@ interface GameProgressRepository {
      * @param dayId Identifier of the game day.
      */
     suspend fun clearProgress(userId: String, dayId: Long)
+
+    /** TODO
+     *
+     */
+    suspend fun syncProgress(
+        userId: String,
+        dayId: Long,
+    ): GameSyncResult
 }
