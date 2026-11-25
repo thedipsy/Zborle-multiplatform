@@ -17,7 +17,7 @@ import mk.ukim.finki.zborle.game.domain.models.LetterStatus
 data class GameState(
     val guessAttempts: GuessAttempts,
     val gameStatus: GameStatus,
-    val letterInputState: List<Pair<String, LetterStatus>>, // TODO check ?
+    val letterInputState: List<Pair<String, LetterStatus>>,
     val dialog: DialogState?,
     val errorMessage: UiText? = null,
     val isReadOnly: Boolean,

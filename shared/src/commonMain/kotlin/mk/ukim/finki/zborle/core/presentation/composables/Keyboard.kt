@@ -120,8 +120,7 @@ private fun RowScope.LetterButton(
     onLetterSelected: (String) -> Unit
 ) {
     val (letter, letterStatus) = letterState
-
-    //TODO extract repeating  color logic
+    
     val textColor =
         if (letterStatus == LetterStatus.DEFAULT) ZborleTheme.textColors.default else ZborleTheme.textColors.onContrast
     val backgroundColor = when (letterStatus) {

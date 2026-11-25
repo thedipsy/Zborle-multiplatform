@@ -87,6 +87,14 @@ class GameProgressDefaultRepository(
             localDataSource.clearProgress(userId = userId, dayId = dayId)
         }
 
+    /**
+     * Synchronizes locally saved game progress with the backend
+     * for the specified user and game day.
+     *
+     * @param userId Unique identifier of the user.
+     * @param dayId Identifier of the game day.
+     * @return [GameSyncResult] representing the outcome of synchronization.
+     */
     override suspend fun syncProgress(
         userId: String,
         dayId: Long

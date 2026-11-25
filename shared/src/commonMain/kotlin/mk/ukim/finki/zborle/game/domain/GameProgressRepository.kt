@@ -31,8 +31,13 @@ interface GameProgressRepository {
      */
     suspend fun clearProgress(userId: String, dayId: Long)
 
-    /** TODO
+    /**
+     * Synchronizes locally saved game progress with the backend
+     * for the specified user and game day.
      *
+     * @param userId Unique identifier of the user.
+     * @param dayId Identifier of the game day.
+     * @return [GameSyncResult] representing the outcome of synchronization.
      */
     suspend fun syncProgress(
         userId: String,
