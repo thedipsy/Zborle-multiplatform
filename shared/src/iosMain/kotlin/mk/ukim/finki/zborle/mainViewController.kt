@@ -2,7 +2,7 @@ package mk.ukim.finki.zborle
 
 import androidx.compose.ui.window.ComposeUIViewController
 
-fun MainViewController(
+fun mainViewController(
     googleSignInHandler: IGoogleSignInHandler,
 ) = ComposeUIViewController {
     App(

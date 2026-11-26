@@ -160,7 +160,9 @@ class AuthViewModel(
      * Validates the email before requesting a reset.
      */
     fun onForgotPasswordClicked() {
-        val email = uiState.value.email.text.trim()
+        val uiState = uiState.value as? AuthUiState.Login ?: return
+        _uiState.update { it.copy(errorMessage = null) }
+        val email = uiState.email.text.trim()
         if (!validateEmail(email)) return
 
         viewModelScope.launch {
@@ -201,13 +203,8 @@ class AuthViewModel(
      *
      * @param errorMessage Error description.
      */
-    fun onGoogleSignInError(errorMessage: String) {
-        _uiState.update {
-            it.copy(
-                isGoogleLoading = false,
-                errorMessage = UiText.DynamicString(errorMessage),
-            )
-        }
+    fun onGoogleSignInError() {
+        setError(Res.string.error_message)
     }
 
     /**

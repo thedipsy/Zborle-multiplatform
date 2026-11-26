@@ -17,6 +17,6 @@ interface IGoogleSignInHandler {
         onStarted: () -> Unit,
         onSuccess: (String, String?) -> Unit,
         onCancelled: () -> Unit,
-        onError: (String) -> Unit,
+        onError: () -> Unit,
     )
 }

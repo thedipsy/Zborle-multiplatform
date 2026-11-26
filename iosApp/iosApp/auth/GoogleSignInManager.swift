@@ -25,7 +25,7 @@ final class GoogleSignInManager {
         onStarted: @escaping () -> Void,
         onSuccess: @escaping (String, String?) -> Void,
         onCancelled: @escaping () -> Void,
-        onError: @escaping (String) -> Void
+        onError: @escaping () -> Void
     ) {
         guard let clientID = FirebaseApp.app()?.options.clientID else {
             onError("Missing Google client ID.")
@@ -53,14 +53,14 @@ final class GoogleSignInManager {
                     nsError.code == GIDSignInError.Code.canceled.rawValue {
                     onCancelled()
                 } else {
-                    onError(error.localizedDescription)
+                    onError()
                 }
                 return
             }
 
             guard let user = result?.user,
                   let idToken = user.idToken?.tokenString else {
-                onError("Google did not return an ID token.")
+                onError()
                 return
             }
 

@@ -12,8 +12,12 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,7 +45,7 @@ fun AuthScreen(
         onStarted: () -> Unit,
         onSuccess: (idToken: String, accessToken: String?) -> Unit,
         onCancelled: () -> Unit,
-        onError: (String) -> Unit,
+        onError: () -> Unit,
     ) -> Unit,
 ) = AuthScreen(
     uiState = viewModel.uiState.collectAsStateWithLifecycle().value,
@@ -76,32 +80,42 @@ private fun AuthScreen(
     onAuthModeToggle: () -> Unit,
     onForgotPasswordClicked: () -> Unit,
 ) {
-    Scaffold {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .statusBarsPadding()
-                .imePadding()
-                .navigationBarsPadding()
-                .padding(all = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
-        ) {
-            ZborleHeader()
+    Box(modifier = Modifier.fillMaxSize()) {
+        val snackBarHostState = remember { SnackbarHostState() }
+        Scaffold {
+            SnackbarHost(
+                hostState = snackBarHostState,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 82.dp)
+                    .zIndex(1f) // Ensures it renders above other elements
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .statusBarsPadding()
+                    .imePadding()
+                    .navigationBarsPadding()
+                    .padding(all = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+            ) {
+                ZborleHeader()
 
-            when (uiState) {
-                is AuthUiState.Login -> LoginContent(
-                    uiState = uiState,
-                    onEmailTextChanged = onEmailTextChanged,
-                    onEmailFocusChanged = onEmailFocusChanged,
-                    onPasswordTextChanged = onPasswordTextChanged,
-                    onPasswordFocusChanged = onPasswordFocusChanged,
-                    onGoogleSignIn = onGoogleSignIn,
-                    onSubmitClicked = onSubmitClicked,
-                    onAuthModeToggle = onAuthModeToggle,
-                    onForgotPasswordClicked = onForgotPasswordClicked
-                )
+                when (uiState) {
+                    is AuthUiState.Login -> LoginContent(
+                        uiState = uiState,
+                        onEmailTextChanged = onEmailTextChanged,
+                        onEmailFocusChanged = onEmailFocusChanged,
+                        onPasswordTextChanged = onPasswordTextChanged,
+                        onPasswordFocusChanged = onPasswordFocusChanged,
+                        onGoogleSignIn = onGoogleSignIn,
+                        onSubmitClicked = onSubmitClicked,
+                        onAuthModeToggle = onAuthModeToggle,
+                        onForgotPasswordClicked = onForgotPasswordClicked,
+                    )
 
                 is AuthUiState.Register -> RegisterContent(
                     uiState = uiState,

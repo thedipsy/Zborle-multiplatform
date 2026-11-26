@@ -26,8 +26,8 @@ class MainActivity : ComponentActivity() {
                             onSuccess(idToken, null)
                         } catch (_: GetCredentialCancellationException) {
                             onCancelled()
-                        } catch (exception: Exception) {
-                            onError(exception.message.orEmpty())
+                        } catch (_: Exception) {
+                            onError()
                         }
                     }
                 },

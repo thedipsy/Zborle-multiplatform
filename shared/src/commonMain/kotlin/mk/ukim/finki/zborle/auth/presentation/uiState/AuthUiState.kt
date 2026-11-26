@@ -1,6 +1,7 @@
 package mk.ukim.finki.zborle.auth.presentation.uiState
 
 import mk.ukim.finki.zborle.core.presentation.UiText
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * Represents the UI state of the authentication screens.

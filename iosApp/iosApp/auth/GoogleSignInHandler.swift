@@ -23,7 +23,7 @@ final class GoogleSignInHandler: NSObject, IGoogleSignInHandler {
         onStarted: @escaping () -> Void,
         onSuccess: @escaping (String, String?) -> Void,
         onCancelled: @escaping () -> Void,
-        onError: @escaping (String) -> Void
+        onError: @escaping () -> Void
     ) {
         manager.getGoogleIdToken(
             onStarted: onStarted,

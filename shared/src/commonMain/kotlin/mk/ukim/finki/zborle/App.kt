@@ -27,7 +27,7 @@ fun App(
         onStarted: () -> Unit,
         onSuccess: (idToken: String, accessToken: String?) -> Unit,
         onCancelled: () -> Unit,
-        onError: (String) -> Unit,
+        onError: () -> Unit,
     ) -> Unit,
 ) {
     val platformModule = platformModule()

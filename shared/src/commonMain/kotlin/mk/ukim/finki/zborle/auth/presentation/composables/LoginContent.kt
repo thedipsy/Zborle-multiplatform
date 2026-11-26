@@ -71,9 +71,10 @@ fun LoginContent(
             onToggle = onAuthModeToggle,
         )
         TextButton(onClick = onForgotPasswordClicked) {
-            Text(text = stringResource(Res.string.forgotten_password),
-                color = ZborleTheme.buttonColors.buttonText)
+            Text(
+                text = stringResource(Res.string.forgotten_password),
+                color = ZborleTheme.buttonColors.buttonText
+            )
         }
     }
-
 }
