@@ -28,12 +28,12 @@ final class GoogleSignInManager {
         onError: @escaping () -> Void
     ) {
         guard let clientID = FirebaseApp.app()?.options.clientID else {
-            onError("Missing Google client ID.")
+            onError()
             return
         }
 
         guard let controller = Self.presentingViewController() else {
-            onError("Unable to present Google Sign-In.")
+            onError()
             return
         }
 
