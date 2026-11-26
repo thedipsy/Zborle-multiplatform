@@ -35,6 +35,7 @@ import org.jetbrains.compose.resources.stringResource
 import zborle.shared.generated.resources.Res
 import zborle.shared.generated.resources.best_streak
 import zborle.shared.generated.resources.current_streak
+import zborle.shared.generated.resources.distribution
 import zborle.shared.generated.resources.overall_attempts_text
 import zborle.shared.generated.resources.statistics
 import zborle.shared.generated.resources.success_rate
@@ -104,12 +105,12 @@ private fun StatisticsContent(
         Spacer(modifier = Modifier.height(28.dp))
 
         Text(
-            text = "Распределба на обиди",
+            text = stringResource(Res.string.distribution),
             modifier = Modifier.fillMaxWidth(),
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
             textAlign = TextAlign.Center,
-            color = Black
+            color = ZborleTheme.textColors.onContrast,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -137,15 +138,15 @@ private fun RowScope.PercentageInfo(
             fontWeight = FontWeight.Bold,
             fontSize = 24.sp,
             textAlign = TextAlign.Center,
-            color = Black
+            color = ZborleTheme.textColors.onContrast,
         )
 
         Text(
             text = label,
             fontSize = 12.sp,
             textAlign = TextAlign.Center,
-            color = Black,
-            lineHeight = 14.sp
+            color = ZborleTheme.textColors.onContrast,
+            lineHeight = 14.sp,
         )
     }
 }
@@ -175,7 +176,7 @@ private fun GuessDistributionChart(
                     modifier = Modifier.width(24.dp),
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
-                    color = Black
+                    color = ZborleTheme.textColors.onContrast,
                 )
 
                 BoxWithConstraints(

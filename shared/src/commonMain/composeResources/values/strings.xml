@@ -44,6 +44,7 @@
     <string name="statistics">Статистика</string>
     <string name="guess_statistics_text">РАСПРЕДЕЛБА НА ПОГОДОЦИ</string>
     <string name="overall_attempts_text">Вкупно обиди</string>
+    <string name="distribution">Распределба на обиди</string>
     <string name="success_rate">Успешност</string>
     <string name="current_streak">Моментална низа</string>
     <string name="best_streak">Најдобра низа</string>
