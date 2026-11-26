@@ -23,14 +23,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.emptyFlow
 import mk.ukim.finki.zborle.auth.presentation.composables.LoginContent
 import mk.ukim.finki.zborle.auth.presentation.composables.RegisterContent
 import mk.ukim.finki.zborle.auth.presentation.uiState.AuthUiState
 import mk.ukim.finki.zborle.auth.presentation.uiState.UserAuthState
 import mk.ukim.finki.zborle.core.presentation.ZborleTheme
 import mk.ukim.finki.zborle.core.presentation.composables.ZborleHeader
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import zborle.shared.generated.resources.Res
+import zborle.shared.generated.resources.password_reset_sent
 
 /**
  * Displays the authentication screen for signing in or creating an account.
@@ -65,6 +72,7 @@ fun AuthScreen(
         )
     },
     onForgotPasswordClicked = viewModel::onForgotPasswordClicked,
+    showToastMessageFlow = viewModel.showToastMessage,
 )
 
 @Composable
@@ -79,6 +87,7 @@ private fun AuthScreen(
     onSubmitClicked: () -> Unit,
     onAuthModeToggle: () -> Unit,
     onForgotPasswordClicked: () -> Unit,
+    showToastMessageFlow: Flow<Unit>,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         val snackBarHostState = remember { SnackbarHostState() }
@@ -117,25 +126,34 @@ private fun AuthScreen(
                         onForgotPasswordClicked = onForgotPasswordClicked,
                     )
 
-                is AuthUiState.Register -> RegisterContent(
-                    uiState = uiState,
-                    onEmailTextChanged = onEmailTextChanged,
-                    onEmailFocusChanged = onEmailFocusChanged,
-                    onPasswordTextChanged = onPasswordTextChanged,
-                    onPasswordFocusChanged = onPasswordFocusChanged,
-                    onConfirmPasswordChanged = onConfirmPasswordChanged,
-                    onSubmitClicked = onSubmitClicked,
-                    onAuthModeToggle = onAuthModeToggle,
-                    onGoogleSignIn = onGoogleSignIn,
+                    is AuthUiState.Register -> RegisterContent(
+                        uiState = uiState,
+                        onEmailTextChanged = onEmailTextChanged,
+                        onEmailFocusChanged = onEmailFocusChanged,
+                        onPasswordTextChanged = onPasswordTextChanged,
+                        onPasswordFocusChanged = onPasswordFocusChanged,
+                        onConfirmPasswordChanged = onConfirmPasswordChanged,
+                        onSubmitClicked = onSubmitClicked,
+                        onAuthModeToggle = onAuthModeToggle,
+                        onGoogleSignIn = onGoogleSignIn,
+                    )
+                }
+            }
+            if (uiState.isGoogleLoading || uiState.isLoading) {
+                Box(
+                    modifier =
+                        Modifier.fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.3f))
                 )
             }
-        }
-        if (uiState.isGoogleLoading || uiState.isLoading) {
-            Box(
-                modifier =
-                    Modifier.fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.3f))
-            )
+
+            val toastMessage = stringResource(Res.string.password_reset_sent)
+
+            LaunchedEffect(showToastMessageFlow) {
+                showToastMessageFlow.collectLatest {
+                    snackBarHostState.showSnackbar(toastMessage)
+                }
+            }
         }
     }
 }
@@ -156,6 +174,7 @@ fun AuthScreenLoginPreview() =
                 onConfirmPasswordChanged = {},
                 onEmailFocusChanged = {},
                 onPasswordFocusChanged = {},
+                showToastMessageFlow = emptyFlow(),
             )
         }
     }
@@ -178,6 +197,7 @@ fun AuthScreenRegisterPreview() =
                 onConfirmPasswordChanged = {},
                 onEmailFocusChanged = {},
                 onPasswordFocusChanged = {},
+                showToastMessageFlow = emptyFlow(),
             )
         }
     }

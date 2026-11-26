@@ -1,6 +1,7 @@
 package mk.ukim.finki.zborle.core.data.network
 
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
@@ -42,6 +43,12 @@ object HttpClientFactory {
                 }
             }
         })
+
+        install(HttpTimeout) {
+            connectTimeoutMillis = 2_000
+            requestTimeoutMillis = 5_000
+            socketTimeoutMillis = 5_000
+        }
 
         defaultRequest {
             url(baseUrl)

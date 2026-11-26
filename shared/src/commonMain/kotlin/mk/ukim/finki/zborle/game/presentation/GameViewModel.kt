@@ -3,10 +3,11 @@ package mk.ukim.finki.zborle.game.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -70,12 +71,14 @@ class GameViewModel(
     private val guessAttempts: MutableStateFlow<GuessAttempts> = MutableStateFlow(listOf())
     private val letterInputState = MutableStateFlow(initialLetterInputState)
     private val dialog: MutableStateFlow<DialogState?> = MutableStateFlow(null)
-    private val error: MutableStateFlow<UiText?> = MutableStateFlow(null)
     private val gameStatus = MutableStateFlow(GameStatus.IN_PROGRESS)
     private val isReadOnly = MutableStateFlow(false)
     private var isSyncing = false
     private var observeNewDayJob: Job? = null
     private var currentDayId = getCurrentDayId()
+
+    private val _toastMessage = Channel<UiText>(Channel.BUFFERED)
+    val toastMessageFlow = _toastMessage.receiveAsFlow()
 
     val currentUser = observeAuthState()
         .stateIn(
@@ -95,9 +98,7 @@ class GameViewModel(
         gameStatus,
         isReadOnly,
         createUiState::invoke,
-    ).combine(error) { uiState, error ->
-        uiState.copy(errorMessage = error)
-    }.stateIn(
+    ).stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
         initialValue = createUiState(
@@ -143,10 +144,9 @@ class GameViewModel(
     }
 
     fun onEnterClicked() {
-        error.value = null
         if (gameStatus.value != GameStatus.IN_PROGRESS || isSyncing || isReadOnly.value) return
         if (!currentGuess.value.isComplete) {
-            error.value = UiText.StringResourceId(Res.string.error_not_enough_letters)
+            _toastMessage.trySend(UiText.StringResourceId(Res.string.error_not_enough_letters))
             return
         }
         gameStatus.value = GameStatus.IN_PROGRESS
@@ -157,7 +157,7 @@ class GameViewModel(
             when (outcome) {
                 is CheckWordResult.Error.AlreadyGuessed,
                 is CheckWordResult.Error.WordNotFound -> {
-                    error.value = UiText.StringResourceId(outcome.errorMessage)
+                    _toastMessage.trySend(UiText.StringResourceId(outcome.errorMessage))
                 }
 
                 is CheckWordResult.Success -> {
@@ -258,7 +258,6 @@ class GameViewModel(
                     .coerceAtLeast(1L)
 
                 delay(delayMillis.milliseconds)
-                resetDailyGame()
             }
         }
     }
@@ -275,9 +274,7 @@ class GameViewModel(
         viewModelScope.launch {
             isSyncing = true
             when (val result = syncGameProgress(userId = userId)) {
-                is Outcome.Failure -> {
-
-                }
+                is Outcome.Failure -> Unit
 
                 is Outcome.Success -> {
                     when (result.data) {
@@ -287,9 +284,7 @@ class GameViewModel(
                         GameSyncResult.NothingToSync,
                         GameSyncResult.Offline -> Unit
 
-                        is GameSyncResult.Error -> {
-                            // We'll handle synchronization errors later.
-                        }
+                        is GameSyncResult.Error -> Unit
                     }
                 }
             }
@@ -307,7 +302,6 @@ class GameViewModel(
         currentGuess.value = CurrentGuessState()
         guessAttempts.value = emptyList()
         letterInputState.value = initialLetterInputState
-        error.value = null
         gameStatus.value = GameStatus.IN_PROGRESS
 
         startGame()

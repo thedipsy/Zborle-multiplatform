@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -30,8 +32,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.withTimeoutOrNull
+import mk.ukim.finki.zborle.core.presentation.UiText
 import mk.ukim.finki.zborle.core.presentation.ZborleTheme
 import mk.ukim.finki.zborle.core.presentation.composables.MacedonianKeyboard
 import mk.ukim.finki.zborle.game.domain.models.GameStatus
@@ -41,11 +49,13 @@ import mk.ukim.finki.zborle.game.presentation.composables.ZborleToolbar
 import mk.ukim.finki.zborle.game.presentation.composables.guessAttemptsPreview
 import mk.ukim.finki.zborle.game.presentation.composables.letterInputStatePreview
 import mk.ukim.finki.zborle.game.presentation.uistate.GameState
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import zborle.shared.generated.resources.Res
 import zborle.shared.generated.resources.no_ownership
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Displays the game screen.
@@ -75,6 +85,7 @@ fun GameScreen(
         onStatisticsClicked = viewModel::onPlayerStatisticsClicked,
         onProfileShow = viewModel::onProfileShow,
         onSignOut = onSignOut,
+        toastMessageFlow = viewModel.toastMessageFlow,
     )
 }
 
@@ -89,16 +100,21 @@ fun GameScreen(
     onHowToPlayClicked: () -> Unit,
     onProfileShow: () -> Unit,
     onSignOut: () -> Unit,
+    toastMessageFlow: Flow<UiText>,
 ) {
     val snackBarHostState = remember { SnackbarHostState() }
-    Scaffold(
-        snackbarHost = {
-            SnackbarHost(hostState = snackBarHostState)
-        },
+    Box(
+        modifier = Modifier.fillMaxSize()
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize()
-        ) {
+        Scaffold {
+            SnackbarHost(
+                hostState = snackBarHostState,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 36.dp)
+                    .zIndex(1f) // Ensures it renders above other elements
+            )
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -146,11 +162,16 @@ fun GameScreen(
             }
         }
 
-        val errorMessage = uiState.errorMessage?.asString()
 
-        LaunchedEffect(errorMessage) {
-            if (errorMessage != null) {
-                snackBarHostState.showSnackbar(errorMessage)
+        LaunchedEffect(toastMessageFlow) {
+            toastMessageFlow.collectLatest { toastMessageText ->
+                val toastMessage = when (toastMessageText) {
+                    is UiText.DynamicString -> toastMessageText.value
+                    is UiText.StringResourceId -> getString(toastMessageText.id)
+                }
+                withTimeoutOrNull(1_500L.milliseconds) {
+                    snackBarHostState.showSnackbar(toastMessage, duration = SnackbarDuration.Short)
+                }
             }
         }
     }
@@ -197,7 +218,6 @@ fun GameScreenPreview() =
                 gameStatus = GameStatus.IN_PROGRESS,
                 letterInputState = letterInputStatePreview,
                 dialog = null,
-                errorMessage = null,
                 isReadOnly = false,
             ),
             onInputEntered = {},
@@ -208,6 +228,7 @@ fun GameScreenPreview() =
             onHowToPlayClicked = {},
             onSignOut = {},
             onProfileShow = {},
+            toastMessageFlow = emptyFlow(),
         )
     }
 
@@ -222,7 +243,6 @@ fun GameScreenReadOnlyPreview() =
                     gameStatus = GameStatus.IN_PROGRESS,
                     letterInputState = letterInputStatePreview,
                     dialog = null,
-                    errorMessage = null,
                     isReadOnly = true,
                 ),
                 onInputEntered = {},
@@ -233,6 +253,7 @@ fun GameScreenReadOnlyPreview() =
                 onHowToPlayClicked = {},
                 onSignOut = {},
                 onProfileShow = {},
+                toastMessageFlow = emptyFlow(),
             )
         }
     }

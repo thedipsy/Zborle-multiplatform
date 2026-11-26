@@ -3,7 +3,6 @@ package mk.ukim.finki.zborle.game.presentation.composables
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -30,7 +28,7 @@ import zborle.shared.generated.resources.question_mark
 import zborle.shared.generated.resources.statistics
 import zborle.shared.generated.resources.zborle_title
 
-val ToolbarPadding = 84.dp
+val ToolbarHeight = 84.dp
 
 /**
  * Displays the toolbar with the Zborle title and icons for the how-to-play
@@ -47,7 +45,7 @@ fun ZborleToolbar(
     onProfileShow: () -> Unit,
 ) = Box(
     modifier = Modifier
-        .heightIn(ToolbarPadding)
+        .heightIn(ToolbarHeight)
         .fillMaxWidth()
         .statusBarsPadding()
 ) {

@@ -2,9 +2,11 @@ package mk.ukim.finki.zborle.auth.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mk.ukim.finki.zborle.auth.domain.ObserveAuthStateUseCase
@@ -26,8 +28,8 @@ import org.jetbrains.compose.resources.StringResource
 import zborle.shared.generated.resources.Res
 import zborle.shared.generated.resources.email_error
 import zborle.shared.generated.resources.email_invalid_error
+import zborle.shared.generated.resources.error_message
 import zborle.shared.generated.resources.password_mistmatch
-import zborle.shared.generated.resources.password_reset_sent
 
 /**
  * View Model for authentication.
@@ -56,6 +58,9 @@ class AuthViewModel(
     private val _uiState =
         MutableStateFlow<AuthUiState>(AuthUiState.Login(authState = UserAuthState.Loading))
     val uiState = _uiState.asStateFlow()
+
+    private val _showToastMessage = Channel<Unit>(Channel.BUFFERED)
+    val showToastMessage = _showToastMessage.receiveAsFlow()
 
     // keeps track whether the user is freshly logging in or restoring session
     private var isNewLogin: Boolean = false
@@ -168,11 +173,7 @@ class AuthViewModel(
         viewModelScope.launch {
             when (val result = resetEmailPassword.invoke(email = email)) {
                 is Outcome.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            errorMessage = UiText.StringResourceId(Res.string.password_reset_sent) // TODO change
-                        )
-                    }
+                    _showToastMessage.trySend(Unit)
                 }
 
                 is Outcome.Failure -> setError(error = result.error.errorMessage)
@@ -200,8 +201,6 @@ class AuthViewModel(
 
     /**
      * Displays an error from the external Google sign-in flow.
-     *
-     * @param errorMessage Error description.
      */
     fun onGoogleSignInError() {
         setError(Res.string.error_message)
