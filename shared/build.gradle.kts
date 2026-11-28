@@ -79,6 +79,7 @@ kotlin {
             implementation(libs.ktor.serialization.json)
 
             implementation(libs.gitlive.firebase.auth)
+            implementation(libs.konnectivity)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

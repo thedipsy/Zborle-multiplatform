@@ -1,6 +1,7 @@
 package mk.ukim.finki.zborle.core.di
 
 import WordDictionaryDefaultRepository
+import com.plusmobileapps.konnectivity.Konnectivity
 import mk.ukim.finki.zborle.auth.data.FirebaseAuthRepository
 import mk.ukim.finki.zborle.auth.data.mappers.FirebaseAuthErrorMapper
 import mk.ukim.finki.zborle.auth.domain.AuthRepository
@@ -61,6 +62,8 @@ val networkModule = module {
             authRepository = get(),
         )
     }
+
+    single { Konnectivity() }
 }
 
 /**
