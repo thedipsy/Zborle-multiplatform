@@ -6,6 +6,7 @@ import mk.ukim.finki.zborle.core.data.local.createIosDataStore
 import mk.ukim.finki.zborle.notifications.IosNotificationRepository
 import mk.ukim.finki.zborle.notifications.domain.NotificationRepository
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /**
@@ -20,7 +21,7 @@ import org.koin.dsl.module
 actual fun platformModule(): Module =
     remember {
         module {
-            single {
+            single(named("gameDataStore")) {
                 createIosDataStore()
             }
             single<NotificationRepository> {
