@@ -168,12 +168,12 @@ class GameViewModel(
                     updateLetterInputState(newWord)
                     clearCurrentGuess()
 
-                    if (checkIfWon()) {
+                    val hasWon = checkIfWon()
+                    val hasLost = checkIfLost()
+                    if (hasWon) {
                         gameStatus.value = GameStatus.WON
-                        dialog.value = DialogState.Congratulations
-                    } else if (checkIfLost()) {
+                    } else if (hasLost) {
                         gameStatus.value = GameStatus.LOST
-                        dialog.value = DialogState.GameOver
                     }
 
                     saveProgress(
@@ -182,13 +182,15 @@ class GameViewModel(
                         gameStatus = gameStatus.value,
                     )
                     sync()
+
+                    showAnimationIfGameFinished(hasWon, hasLost)
                 }
             }
         }
     }
 
     /**
-     * Invoked when the user cliks on player statistics dialog.
+     * Invoked when the user clicks on player statistics dialog.
      */
     fun onPlayerStatisticsClicked() {
         viewModelScope.launch {
@@ -341,6 +343,16 @@ class GameViewModel(
     private fun checkIfWon() =
         guessAttempts.value.lastOrNull()?.results?.all { it.status == LetterStatus.CORRECT }
             ?: false
+
+    private suspend fun showAnimationIfGameFinished(hasWon: Boolean, hasLost: Boolean) {
+        if (hasWon) {
+            delay(1500L.milliseconds)
+            dialog.value = DialogState.Congratulations
+        } else if (hasLost) {
+            delay(1500L.milliseconds)
+            dialog.value = DialogState.GameOver
+        }
+    }
 
     private fun restoreProgress(progress: SavedGameProgress) {
         guessAttempts.value = progress.guesses

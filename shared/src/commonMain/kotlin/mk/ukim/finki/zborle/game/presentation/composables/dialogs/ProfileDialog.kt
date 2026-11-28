@@ -51,7 +51,8 @@ fun ProfileDialog(
         Row(modifier = Modifier.padding(top = 32.dp, bottom = 12.dp).size(88.dp)) {
             ZborleTile(
                 letter = letterIcon,
-                letterStatus = LetterStatus.CORRECT
+                letterStatus = LetterStatus.CORRECT,
+                index = 0,
             )
         }
 

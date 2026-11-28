@@ -29,9 +29,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import mk.ukim.finki.zborle.core.presentation.ZborleTheme
 import mk.ukim.finki.zborle.game.domain.models.GuessState
 import mk.ukim.finki.zborle.game.domain.models.LetterStatus
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Displays a row of letter tiles representing a word guess.
@@ -53,8 +55,8 @@ fun ZborleWord(guessState: GuessState, modifier: Modifier = Modifier) =
             modifier = Modifier.width(rowWidth),
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
         ) {
-            guessState.results.forEach { result ->
-                ZborleTile(letter = result.letter, letterStatus = result.status)
+            guessState.results.forEachIndexed { index, result ->
+                ZborleTile(letter = result.letter, letterStatus = result.status, index = index)
             }
         }
 
@@ -63,7 +65,8 @@ fun ZborleWord(guessState: GuessState, modifier: Modifier = Modifier) =
 @Composable
 fun RowScope.ZborleTile(
     letter: Char,
-    letterStatus: LetterStatus
+    letterStatus: LetterStatus,
+    index: Int,
 ) {
     val rotationX = remember { Animatable(0f) }
     val scale = remember { Animatable(1f) }
@@ -143,6 +146,9 @@ fun RowScope.ZborleTile(
             currentStatus = LetterStatus.DEFAULT
             return@LaunchedEffect
         }
+
+        // Delay based on tile position.
+        delay((index * 200L).milliseconds)
 
         rotationX.snapTo(0f)
 
