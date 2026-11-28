@@ -110,7 +110,7 @@ private fun StatisticsContent(
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
             textAlign = TextAlign.Center,
-            color = ZborleTheme.textColors.onContrast,
+            color = ZborleTheme.textColors.default,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -138,14 +138,14 @@ private fun RowScope.PercentageInfo(
             fontWeight = FontWeight.Bold,
             fontSize = 24.sp,
             textAlign = TextAlign.Center,
-            color = ZborleTheme.textColors.onContrast,
+            color = ZborleTheme.textColors.default,
         )
 
         Text(
             text = label,
             fontSize = 12.sp,
             textAlign = TextAlign.Center,
-            color = ZborleTheme.textColors.onContrast,
+            color = ZborleTheme.textColors.default,
             lineHeight = 14.sp,
         )
     }
@@ -176,7 +176,7 @@ private fun GuessDistributionChart(
                     modifier = Modifier.width(24.dp),
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
-                    color = ZborleTheme.textColors.onContrast,
+                    color = ZborleTheme.textColors.default,
                 )
 
                 BoxWithConstraints(
