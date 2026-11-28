@@ -36,11 +36,13 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)
 
-// Native Firebase Authentication
+    // Native Firebase Authentication
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
 
-// Task await() extension
+    implementation(libs.firebase.messaging.android)
+
+    // Task await() extension
     implementation(libs.kotlinx.coroutines.play.services)
 
     // Testing

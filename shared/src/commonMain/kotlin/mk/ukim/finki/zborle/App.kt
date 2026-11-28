@@ -11,6 +11,7 @@ import mk.ukim.finki.zborle.core.di.authModule
 import mk.ukim.finki.zborle.core.di.gameModule
 import mk.ukim.finki.zborle.core.di.generalModule
 import mk.ukim.finki.zborle.core.di.networkModule
+import mk.ukim.finki.zborle.core.di.notificationModule
 import mk.ukim.finki.zborle.core.di.platformModule
 import mk.ukim.finki.zborle.core.di.userModule
 import mk.ukim.finki.zborle.core.presentation.SessionViewModelScope
@@ -40,6 +41,7 @@ fun App(
                     userModule,
                     gameModule,
                     authModule,
+                    notificationModule,
                     platformModule,
                 )
             }

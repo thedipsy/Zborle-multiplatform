@@ -15,4 +15,7 @@ object ApiEndpoints {
 
     /** Endpoint for retrieving user statistics. */
     const val STATISTICS = "$BASE/statistics"
+
+    /** Endpoint for registering user's device. */
+    const val USER_DEVICE = "${BASE}/users/me/devices/"
 }

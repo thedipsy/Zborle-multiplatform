@@ -11,6 +11,10 @@ import okio.Path.Companion.toPath
 const val DATA_STORE_FILE_NAME = "zborle.preferences_pb"
 
 /**
+ * File name used to store application preferences.
+ */
+const val NOTIFICATIONS_DATA_STORE_FILE_NAME = "zborle_notifications.preferences_pb"
+/**
  * Creates a platform-independent DataStore instance for preferences.
  *
  * @param producePath Function that provides the absolute path to the DataStore file.

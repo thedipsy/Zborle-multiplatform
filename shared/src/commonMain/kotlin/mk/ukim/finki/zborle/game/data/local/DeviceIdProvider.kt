@@ -16,8 +16,6 @@ class DeviceIdProvider(
     private val dataStore: DataStore<Preferences>,
 ) {
 
-    private val deviceIdKey = stringPreferencesKey("device_id")
-
     /**
      * Retrieves the stored device identifier or generates a new one.
      *
@@ -35,5 +33,9 @@ class DeviceIdProvider(
         }
 
         return deviceId
+    }
+
+    companion object {
+        private val deviceIdKey = stringPreferencesKey("device_id")
     }
 }

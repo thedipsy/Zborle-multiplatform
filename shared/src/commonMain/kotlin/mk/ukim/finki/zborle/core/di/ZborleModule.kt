@@ -33,6 +33,10 @@ import mk.ukim.finki.zborle.game.domain.WordDictionaryRepository
 import mk.ukim.finki.zborle.game.presentation.GameViewModel
 import mk.ukim.finki.zborle.game.presentation.uistate.CreateExamplesUseCase
 import mk.ukim.finki.zborle.game.presentation.uistate.CreateGameUiState
+import mk.ukim.finki.zborle.notifications.data.NotificationDataSource
+import mk.ukim.finki.zborle.notifications.data.NotificationRemoteDataSource
+import mk.ukim.finki.zborle.notifications.domain.RegisterDeviceUseCase
+import mk.ukim.finki.zborle.notifications.domain.UnregisterDeviceUseCase
 import mk.ukim.finki.zborle.statistics.data.StatisticsDataSource
 import mk.ukim.finki.zborle.statistics.data.StatisticsRemoteDataSource
 import mk.ukim.finki.zborle.statistics.data.StatisticsRemoteRepository
@@ -45,7 +49,10 @@ import mk.ukim.finki.zborle.user.data.UserRemoteDataSource
 import mk.ukim.finki.zborle.user.domain.CreateUserUseCase
 import mk.ukim.finki.zborle.user.domain.UserRepository
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
+
+val dataSourceQualifier = named("gameDataStore")
 
 val networkModule = module {
     single {
@@ -60,13 +67,13 @@ val networkModule = module {
  * Defines dependencies for game feature.
  */
 val gameModule = module {
-    single { DeviceIdProvider(get()) }
+    single { DeviceIdProvider(get(dataSourceQualifier)) }
 
     single<WordDictionaryLocalDataSource> { WordDictionaryDefaultLocalDataSource() }
     single<WordDictionaryRepository> { WordDictionaryDefaultRepository(get()) }
 
     single { GameProgressRemoteDataSource(get()) }
-    single<GameProgressLocalDataSource> { GameProgressLocalDataSource(get()) }
+    single<GameProgressLocalDataSource> { GameProgressLocalDataSource(get(dataSourceQualifier)) }
     single<GameProgressRepository> {
         val wordRepository: WordDictionaryRepository = get()
 
@@ -148,6 +155,15 @@ val authModule = module {
             sendEmailVerification = get(),
             verifyEmail = get(),
             createUser = get(),
+            registerDeviceUseCase = get(),
+            unregisterDeviceUseCase = get(),
         )
     }
+}
+
+val notificationModule = module {
+    single<NotificationDataSource> { NotificationRemoteDataSource(get()) }
+
+    factory { RegisterDeviceUseCase(get()) }
+    factory { UnregisterDeviceUseCase(get()) }
 }

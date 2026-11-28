@@ -3,6 +3,8 @@ package mk.ukim.finki.zborle.core.di
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import mk.ukim.finki.zborle.core.data.local.createIosDataStore
+import mk.ukim.finki.zborle.notifications.IosNotificationRepository
+import mk.ukim.finki.zborle.notifications.domain.NotificationRepository
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -20,6 +22,9 @@ actual fun platformModule(): Module =
         module {
             single {
                 createIosDataStore()
+            }
+            single<NotificationRepository> {
+                IosNotificationRepository()
             }
         }
     }

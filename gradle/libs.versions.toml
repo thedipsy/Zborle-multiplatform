@@ -18,6 +18,7 @@ kotlinxSerialization = "1.9.0"
 # Kotlin
 credentials = "1.6.0"
 firebaseBom = "35.1.0"
+firebase-messaging = "26.0.2"
 googleid = "1.2.1"
 kotlin = "2.3.20"
 kotlinx-datetime = "0.8.0"
@@ -117,6 +118,9 @@ sqldelight-coroutines-extensions = { module = "com.squareup.sqldelight:coroutine
 gitlive-firebase-auth = { module = "dev.gitlive:firebase-auth", version.ref = "gitlive-firebase" }
 firebase-auth = { module = "com.google.firebase:firebase-auth" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+
+# Native Android Firebase messaging
+firebase-messaging-android = { module = "com.google.firebase:firebase-messaging", version.ref = "firebase-messaging" }
 
 # Testing
 junit = { module = "junit:junit", version.ref = "junit" }

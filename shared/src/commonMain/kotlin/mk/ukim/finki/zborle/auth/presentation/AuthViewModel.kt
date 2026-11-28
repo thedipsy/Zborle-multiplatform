@@ -23,6 +23,8 @@ import mk.ukim.finki.zborle.auth.presentation.uiState.UserAuthState
 import mk.ukim.finki.zborle.auth.presentation.uiState.copy
 import mk.ukim.finki.zborle.core.domain.models.Outcome
 import mk.ukim.finki.zborle.core.presentation.UiText
+import mk.ukim.finki.zborle.notifications.domain.RegisterDeviceUseCase
+import mk.ukim.finki.zborle.notifications.domain.UnregisterDeviceUseCase
 import mk.ukim.finki.zborle.user.domain.CreateUserUseCase
 import org.jetbrains.compose.resources.StringResource
 import zborle.shared.generated.resources.Res
@@ -53,6 +55,8 @@ class AuthViewModel(
     private val sendEmailVerification: SendEmailVerificationUseCase,
     private val verifyEmail: VerifyEmailUseCase,
     private val createUser: CreateUserUseCase,
+    private val registerDeviceUseCase: RegisterDeviceUseCase,
+    private val unregisterDeviceUseCase: UnregisterDeviceUseCase,
 ) : ViewModel() {
 
     private val _uiState =
@@ -234,6 +238,7 @@ class AuthViewModel(
      */
     fun signOut() {
         viewModelScope.launch {
+            unregisterDeviceUseCase.invoke() // ignore result
             signOut.invoke() // ignore result
         }
     }
@@ -391,9 +396,18 @@ class AuthViewModel(
     }
 
     private suspend fun onSuccess(user: AuthUser) {
-        if (user.isEmailVerified && isNewLogin) {
-            createUser(user)
-            isNewLogin = false
+        if (user.isEmailVerified) {
+            if (isNewLogin) {
+                createUser(user)
+                isNewLogin = false
+            }
+            registerDevice()
+        }
+    }
+
+    private fun registerDevice() {
+        viewModelScope.launch {
+            registerDeviceUseCase()
         }
     }
 
