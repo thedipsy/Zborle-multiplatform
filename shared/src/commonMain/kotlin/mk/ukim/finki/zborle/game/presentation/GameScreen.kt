@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -193,7 +194,7 @@ private fun NoOwnershipOverlay() =
                 .padding(top = 150.dp, start = 32.dp, end = 32.dp, bottom = 32.dp)
                 .heightIn(min = 72.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(ZborleTheme.buttonColors.background)
+                .background(MaterialTheme.colorScheme.secondary)
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
