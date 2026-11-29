@@ -116,6 +116,7 @@ val gameModule = module {
             loadProgress = get(),
             syncGameProgress = get(),
             getPlayerStatistics = get(),
+            konnectivity = get(),
         )
     }
 }

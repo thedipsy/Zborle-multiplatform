@@ -11,6 +11,7 @@ import mk.ukim.finki.zborle.game.domain.models.LetterStatus
  * @property gameStatus The current status of the game represented by [GameStatus].
  * @property letterInputState A list containing letters entered by the player and their [LetterStatus].
  * @property dialog The current dialog state, which could be null or one of the [DialogState]s.
+ * @property isOnline Indicator whether the device is online.
  */
 data class GameState(
     val guessAttempts: GuessAttempts,
@@ -18,4 +19,5 @@ data class GameState(
     val letterInputState: List<Pair<String, LetterStatus>>,
     val dialog: DialogState?,
     val isReadOnly: Boolean,
+    val isOnline: Boolean,
 )

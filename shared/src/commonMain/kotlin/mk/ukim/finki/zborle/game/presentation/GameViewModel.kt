@@ -2,6 +2,7 @@ package mk.ukim.finki.zborle.game.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.plusmobileapps.konnectivity.Konnectivity
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -61,6 +62,7 @@ class GameViewModel(
     private val loadProgress: LoadProgressUseCase,
     private val syncGameProgress: SyncGameProgressUseCase,
     private val getPlayerStatistics: GetPlayerStatisticsUseCase,
+    konnectivity: Konnectivity,
     observeAuthState: ObserveAuthStateUseCase,
     createExamples: CreateExamplesUseCase,
 ) : ViewModel() {
@@ -97,6 +99,7 @@ class GameViewModel(
         dialog,
         gameStatus,
         isReadOnly,
+        konnectivity.isConnectedState,
         createUiState::invoke,
     ).stateIn(
         scope = viewModelScope,
@@ -108,6 +111,7 @@ class GameViewModel(
             dialogState = dialog.value,
             gameStatus = gameStatus.value,
             isReadOnly = isReadOnly.value,
+            isOnline = konnectivity.isConnected,
         )
     )
 

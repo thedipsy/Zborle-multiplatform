@@ -14,20 +14,18 @@ import mk.ukim.finki.zborle.game.domain.models.LetterStatus
  */
 class CreateGameUiState {
 
+
     /**
-     * Creates the UI state by combining the current guess, submitted attempts,
-     * keyboard state, example guesses, dialog state, and game status.
-     *
-     * The current guess is appended to the submitted attempts when it is not
-     * empty. Empty rows are added until the board contains the maximum number
-     * of allowed attempts.
+     * Creates the game UI state by combining the current guess, submitted attempts,
+     * keyboard state, dialog state, game status, and device connectivity information.
      *
      * @param currentGuess The word currently being entered by the player.
      * @param guessAttempts The guesses submitted during the current game.
      * @param letterInputState The current keyboard letter statuses.
-
      * @param dialogState The dialog to display, or `null` if no dialog is visible.
      * @param gameStatus The current status of the game.
+     * @param isReadOnly Whether the game is displayed in read-only mode, preventing further player input.
+     * @param isOnline Whether the device currently has an active internet connection.
      * @return The prepared game UI state.
      */
     operator fun invoke(
@@ -37,6 +35,7 @@ class CreateGameUiState {
         dialogState: DialogState?,
         gameStatus: GameStatus,
         isReadOnly: Boolean,
+        isOnline: Boolean,
     ): GameState {
         val attempts = buildList(GameRules.MAX_ATTEMPTS) {
             addAll(guessAttempts.take(GameRules.MAX_ATTEMPTS))
@@ -57,6 +56,7 @@ class CreateGameUiState {
             letterInputState = letterInputState.toList(),
             dialog = dialogState,
             isReadOnly = isReadOnly,
+            isOnline = isOnline,
         )
     }
 

@@ -1,10 +1,12 @@
 package mk.ukim.finki.zborle.game.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +16,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -29,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -56,6 +62,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import zborle.shared.generated.resources.Res
 import zborle.shared.generated.resources.no_ownership
+import zborle.shared.generated.resources.offline_game
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -129,7 +136,17 @@ fun GameScreen(
 
                 Box {
                     Column(modifier = Modifier.fillMaxSize()) {
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(16.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (!uiState.isOnline) {
+                                OfflinePlayInfo()
+                            }
+                        }
+
                         ZborleBoard(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -179,6 +196,40 @@ fun GameScreen(
 }
 
 @Composable
+private fun OfflinePlayInfo() {
+    Row(
+        modifier =
+            Modifier
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(color = ZborleTheme.textColors.error.copy(alpha = 0.2f))
+                .border(
+                    width = 1.dp,
+                    color = ZborleTheme.textColors.error,
+                    shape = RoundedCornerShape(6.dp)
+                )
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Info,
+            contentDescription = null,
+            tint = ZborleTheme.textColors.error.copy(alpha = 0.7f)
+        )
+        Text(
+            text = stringResource(Res.string.offline_game),
+            fontSize = 12.sp,
+            lineHeight = 14.sp,
+            fontWeight = FontWeight.Light,
+            textAlign = TextAlign.Center,
+            letterSpacing = -(0.2).sp,
+            color = ZborleTheme.textColors.error,
+        )
+    }
+}
+
+@Composable
 private fun NoOwnershipOverlay() =
     Box(
         modifier = Modifier
@@ -212,25 +263,28 @@ private fun NoOwnershipOverlay() =
 @Preview
 @Composable
 fun GameScreenPreview() =
-    Surface {
-        GameScreen(
-            uiState = GameState(
-                guessAttempts = guessAttemptsPreview,
-                gameStatus = GameStatus.IN_PROGRESS,
-                letterInputState = letterInputStatePreview,
-                dialog = null,
-                isReadOnly = false,
-            ),
-            onInputEntered = {},
-            onInputRemoved = {},
-            onDialogDismiss = {},
-            onEnterClicked = {},
-            onStatisticsClicked = {},
-            onHowToPlayClicked = {},
-            onSignOut = {},
-            onProfileShow = {},
-            toastMessageFlow = emptyFlow(),
-        )
+    ZborleTheme {
+        Surface {
+            GameScreen(
+                uiState = GameState(
+                    guessAttempts = guessAttemptsPreview,
+                    gameStatus = GameStatus.IN_PROGRESS,
+                    letterInputState = letterInputStatePreview,
+                    dialog = null,
+                    isReadOnly = false,
+                    isOnline = false,
+                ),
+                onInputEntered = {},
+                onInputRemoved = {},
+                onDialogDismiss = {},
+                onEnterClicked = {},
+                onStatisticsClicked = {},
+                onHowToPlayClicked = {},
+                onSignOut = {},
+                onProfileShow = {},
+                toastMessageFlow = emptyFlow(),
+            )
+        }
     }
 
 @Preview
@@ -245,6 +299,7 @@ fun GameScreenReadOnlyPreview() =
                     letterInputState = letterInputStatePreview,
                     dialog = null,
                     isReadOnly = true,
+                    isOnline = true,
                 ),
                 onInputEntered = {},
                 onInputRemoved = {},
