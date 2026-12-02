@@ -3,7 +3,7 @@ package mk.ukim.finki.zborle.user.data
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
-import mk.ukim.finki.zborle.core.data.network.ApiEndpoints
+import mk.ukim.finki.zborle.core.network.ApiEndpoints
 import mk.ukim.finki.zborle.user.data.models.UserRequest
 
 /**

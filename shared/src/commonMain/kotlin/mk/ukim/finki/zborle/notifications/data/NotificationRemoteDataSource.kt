@@ -6,7 +6,7 @@ import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
-import mk.ukim.finki.zborle.core.data.network.ApiEndpoints
+import mk.ukim.finki.zborle.core.network.ApiEndpoints
 
 /**
  * Remote implementation of [NotificationDataSource] responsible for

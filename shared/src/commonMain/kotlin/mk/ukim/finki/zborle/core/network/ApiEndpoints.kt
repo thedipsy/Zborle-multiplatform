@@ -1,4 +1,4 @@
-package mk.ukim.finki.zborle.core.data.network
+package mk.ukim.finki.zborle.core.network
 
 /**
  * Defines API endpoint paths used for backend communication.

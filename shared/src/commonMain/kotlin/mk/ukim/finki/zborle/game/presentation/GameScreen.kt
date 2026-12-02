@@ -200,8 +200,7 @@ private fun OfflinePlayInfo() {
     Row(
         modifier =
             Modifier
-                .padding(horizontal = 8.dp, vertical = 4.dp)
-                .clip(RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(6.dp))
                 .background(color = ZborleTheme.textColors.error.copy(alpha = 0.2f))
                 .border(
                     width = 1.dp,
@@ -272,7 +271,7 @@ fun GameScreenPreview() =
                     letterInputState = letterInputStatePreview,
                     dialog = null,
                     isReadOnly = false,
-                    isOnline = false,
+                    isOnline = true,
                 ),
                 onInputEntered = {},
                 onInputRemoved = {},

@@ -251,7 +251,7 @@ class GameViewModel(
 
                 val timeZone = TimeZone.currentSystemDefault()
                 val now = Clock.System.now()
-                val today = Clock.System.now()
+                val today = now
                     .toLocalDateTime(timeZone)
                     .date
 

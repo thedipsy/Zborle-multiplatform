@@ -8,7 +8,7 @@ import io.ktor.client.request.header
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.HttpStatusCode
-import mk.ukim.finki.zborle.core.data.network.ApiEndpoints
+import mk.ukim.finki.zborle.core.network.ApiEndpoints
 import mk.ukim.finki.zborle.game.data.models.GameProgressRequest
 import mk.ukim.finki.zborle.game.data.models.GameProgressResponse
 

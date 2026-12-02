@@ -32,6 +32,7 @@ import zborle.shared.generated.resources.check_inbox
 import zborle.shared.generated.resources.check_spam
 import zborle.shared.generated.resources.continue_button
 import zborle.shared.generated.resources.email_verification_link_sent
+import zborle.shared.generated.resources.email_verification_link_sent_email
 import zborle.shared.generated.resources.send_again
 
 /**
@@ -72,7 +73,7 @@ fun EmailVerificationScreen(
     )
 
     val verificationText =
-        email?.let { stringResource(Res.string.email_verification_link_sent, it) }
+        email?.let { stringResource(Res.string.email_verification_link_sent_email, it) }
             ?: stringResource(Res.string.email_verification_link_sent)
 
     Text(
@@ -87,6 +88,7 @@ fun EmailVerificationScreen(
         modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
         textAlign = TextAlign.Center,
         fontSize = 12.sp,
+        softWrap = false,
         color = MaterialTheme.colorScheme.onSurface,
     )
 

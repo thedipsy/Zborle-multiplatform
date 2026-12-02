@@ -16,7 +16,7 @@ import mk.ukim.finki.zborle.auth.domain.VerifyEmailUseCase
 import mk.ukim.finki.zborle.auth.domain.mappers.AuthErrorMapper
 import mk.ukim.finki.zborle.auth.presentation.AuthViewModel
 import mk.ukim.finki.zborle.core.data.mappers.GeneralErrorMapper
-import mk.ukim.finki.zborle.core.data.network.HttpClientFactory
+import mk.ukim.finki.zborle.core.network.HttpClientFactory
 import mk.ukim.finki.zborle.core.domain.mappers.ErrorMapper
 import mk.ukim.finki.zborle.game.data.GameProgressDefaultRepository
 import mk.ukim.finki.zborle.game.data.local.DeviceIdProvider
@@ -58,7 +58,7 @@ val dataSourceQualifier = named("gameDataStore")
 val networkModule = module {
     single {
         HttpClientFactory.create(
-            baseUrl = "http://192.168.100.92:8080/",
+            baseUrl = "http://<add-your-ip-address-here>:8080/",
             authRepository = get(),
         )
     }
